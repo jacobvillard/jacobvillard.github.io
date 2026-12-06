@@ -364,6 +364,33 @@ test.describe("interactive demos", () => {
     await expect(page.locator("[role=group][aria-label^='Inventory grid'] button")).toHaveCount(1);
   });
 
+  test("inventory: looted items survive new chests, including one held when the chest changes", async ({ page }) => {
+    await page.goto("/work/tetris-inventory");
+    const chest = page.locator("[role=group][aria-label^='Chest grid'] button");
+    const inventory = page.locator("[role=group][aria-label^='Inventory grid'] button");
+    // Carry the chest's first item into the inventory, `down` rows below the top.
+    const loot = async (down: number) => {
+      await chest.first().focus();
+      await page.keyboard.press("Enter");
+      for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+      for (let i = 0; i < down; i++) await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("p.sr-only[aria-live]")).toContainText("placed in the inventory");
+    };
+    const newChest = page.getByRole("button", { name: "New chest", exact: true });
+    await loot(0);
+    await expect(inventory).toHaveCount(1);
+    // Item ids used to restart at chest-0 in every chest, so this second loot silently vanished.
+    await newChest.click();
+    await loot(5);
+    await expect(inventory).toHaveCount(2);
+    // Pick an inventory item up, then open a new chest: it goes back, it isn't deleted.
+    await inventory.first().focus();
+    await page.keyboard.press("Enter");
+    await newChest.click();
+    await expect(inventory).toHaveCount(2);
+  });
+
   test("potion: brewing Health with the real recipe succeeds", async ({ page }) => {
     await page.goto("/work/potion-shop");
     const b = (name: string) => page.getByRole("button", { name, exact: true });
@@ -378,5 +405,9 @@ test.describe("interactive demos", () => {
     await expect(b("Boiled")).toBeVisible({ timeout: 5000 });
     await b("Strike with staff").click();
     await expect(page.getByText("Health potion")).toBeVisible();
+    // Start the next batch while the potion is still being bottled: the bottling timer must not wipe it.
+    await b("Water").click();
+    await page.waitForTimeout(2200);
+    await expect(page.getByRole("img", { name: /^Cauldron:/ })).toHaveAttribute("aria-label", "Cauldron: water 0.25");
   });
 });

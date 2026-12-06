@@ -117,11 +117,13 @@ export default function InventoryDemo(): ReactElement {
         return false;
       }
       const placed = { ...current.item, x: current.at.x, y: current.at.y, rotated: current.rotated };
-      setGrids((grids) => {
-        const next = { ...grids, [current.at.grid]: cloneGrid(grids[current.at.grid]) };
-        next[current.at.grid].place(placed);
-        return next;
-      });
+      // Place on a copy first: only clear the held item once the grid has really accepted it.
+      const updated = cloneGrid(target);
+      if (!updated.place(placed)) {
+        showInvalid("Doesn't fit there.");
+        return false;
+      }
+      setGrids((grids) => ({ ...grids, [current.at.grid]: updated }));
       setHeld(null);
       setFocusUid(placed.uid);
       setAnnouncement(
@@ -423,7 +425,8 @@ export default function InventoryDemo(): ReactElement {
           onClick={() => {
             const seed = chestSeed + 1;
             setChestSeed(seed);
-            setHeld(null);
+            // Put a held item back first, so one taken from the player's inventory isn't lost.
+            cancel();
             setGrids((current) => ({ ...current, chest: fillChest(seed) }));
             setAnnouncement("Opened a new chest with 10 random items.");
           }}

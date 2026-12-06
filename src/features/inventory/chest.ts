@@ -27,7 +27,8 @@ export function fillChest(seed: number): InventoryGrid {
     for (let x = 0; x < grid.width && !placed; x += 1) {
       for (let y = 0; y < grid.height && !placed; y += 1) {
         if (grid.canPlace(def, x, y, false).ok) {
-          placed = grid.place({ uid: `chest-${n}`, def, x, y, rotated: false });
+          // The seed is part of the id: items from earlier chests may already sit in the player's inventory.
+          placed = grid.place({ uid: `chest-${seed}-${n}`, def, x, y, rotated: false });
         }
       }
     }

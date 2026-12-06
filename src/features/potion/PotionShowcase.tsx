@@ -114,6 +114,19 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
 
   const splash = (strength = 1) => renderer.current?.splash(0.35 + Math.random() * 0.3, strength);
 
+  // After a brew the cauldron empties into a bottle 1.6 s later. Any action before then finishes the
+  // bottling first, so the timer can never wipe a batch the visitor has already started.
+  const bottling = useRef(0);
+  const finishBottling = (): boolean => {
+    if (!bottling.current) return false;
+    window.clearTimeout(bottling.current);
+    bottling.current = 0;
+    renderer.current?.setPotionColour(null);
+    return true;
+  };
+  useEffect(() => () => window.clearTimeout(bottling.current), []);
+  const current = () => (finishBottling() ? emptyCauldron() : cauldron);
+
   const changeCauldron = (next: CauldronContents) => {
     setCauldron(next);
     setResult(null);
@@ -121,7 +134,7 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
   };
 
   const pour = (liquid: Liquid) => {
-    changeCauldron(addLiquid(cauldron, liquid, POUR_STEP));
+    changeCauldron(addLiquid(current(), liquid, POUR_STEP));
     splash(0.6);
   };
 
@@ -139,7 +152,7 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
   const addToCauldron = (item: BenchItem) => {
     const id = item.kind === "petal" ? petalId(item.type, item.state) : item.id;
     setBench((items) => items.filter((other) => other.uid !== item.uid));
-    changeCauldron(addIngredient(cauldron, id));
+    changeCauldron(addIngredient(current(), id));
     splash(1);
   };
 
@@ -152,6 +165,7 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
   };
 
   const startBoil = () => {
+    if (finishBottling()) setCauldron(emptyCauldron());
     const time = performance.now();
     setNow(time);
     setBoilEnd(time + (GAME_SECONDS.boil * 1000) / SPEED_UP);
@@ -160,14 +174,20 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
 
   /** The staff strike: Cauldron.TryBrew → PotionRecipeBook.TryGetMatchingRecipe. A miss changes nothing. */
   const strike = () => {
+    if (finishBottling()) {
+      // The last potion is still being bottled: the cauldron is already empty.
+      setCauldron(emptyCauldron());
+      return;
+    }
     const recipe = findRecipe(recipes, cauldron);
     if (recipe) {
       setResult({ name: recipe.name, ok: true, detail: "Brewed. The cauldron empties into a bottle." });
       setBrewed((set) => new Set(set).add(recipe.name));
       renderer.current?.setPotionColour(recipe.name === "Health" ? HEALTH_COLOUR : [233, 235, 230]);
       splash(1.4);
-      window.setTimeout(
+      bottling.current = window.setTimeout(
         () => {
+          bottling.current = 0;
           setCauldron(emptyCauldron());
           renderer.current?.setPotionColour(null);
         },
@@ -184,6 +204,7 @@ export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
   };
 
   const reset = () => {
+    finishBottling();
     setCauldron(emptyCauldron());
     setBench([]);
     setBoilEnd(null);

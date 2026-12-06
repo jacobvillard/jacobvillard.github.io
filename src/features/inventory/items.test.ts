@@ -25,6 +25,12 @@ describe("fillChest (Chest.AddItems)", () => {
     expect(a.slots.filter((slot) => slot !== null)).toHaveLength(covered);
   });
 
+  it("gives every chest its own item ids, so looted items never clash with a new chest's", () => {
+    const first = [...fillChest(1).items.keys()];
+    const second = [...fillChest(2).items.keys()];
+    expect(first.filter((uid) => second.includes(uid))).toEqual([]);
+  });
+
   it("places at most ten unrotated items inside the 5 × 10 chest", () => {
     for (let seed = 1; seed <= 25; seed += 1) {
       const chest = fillChest(seed);
