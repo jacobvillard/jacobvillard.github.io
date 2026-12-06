@@ -8,7 +8,7 @@ import { AStarLoader } from "@/components/loader/AStarLoader";
  * EmailJS identifiers carried over from v3. These are public, client-side
  * identifiers by design (EmailJS restricts sending by allowed origin).
  */
-const EMAILJS = { service: "service_sfhdje4", template: "template_ukyoqjs", publicKey: "JFKaWOVhmZDu1rjqR" };
+const EMAILJS = { service: "service_sfhdje4", template: "template_ukyoqjs", publicKey: "PkvUfwKRfIf22TbtU" };
 
 const SLOW_SEND_MS = 15000;
 
