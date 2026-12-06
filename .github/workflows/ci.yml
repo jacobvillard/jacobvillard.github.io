@@ -1,0 +1,53 @@
+# Checks every pull request against the same Pages artifact that deploying to main publishes.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json
+      - name: Unit tests
+        run: npm test
+      - name: Production build (Pages artifact)
+        run: npm run build
+      - name: Check the Pages files
+        run: |
+          for f in dist/index.html dist/404.html dist/CNAME dist/.nojekyll dist/cv/index.html dist/siteHist/v3/index.html; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          grep -qx 'jacobvillard.com' dist/CNAME
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (desktop and mobile, Pages-style server)
+        run: npm run test:e2e
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

@@ -8,9 +8,10 @@ The signature feature is a real A* engine (`src/lib/pathfinding`). It drives the
 ## Commands
 
 - `npm run dev`: dev server on port 8080.
-- `npm run build`: runs `vite build`, copies `dist/index.html` to `dist/404.html` (SPA fallback) and writes `dist/CNAME`. `postbuild` writes `.nojekyll`.
+- `npm run build`: runs `vite build`, then `scripts/pages-build.mjs`, which writes `404.html` (SPA fallback, served with a real 404 status), `CNAME`, `.nojekyll` and a copy of `index.html` for every route in `src/content/staticRoutes.ts` so direct links answer 200 (Pages redirects `/cv` to `/cv/`). Cross-platform (Node, no `cp`).
 - `npm test`: Vitest unit tests (`src/**/*.test.ts`).
-- `npm run test:e2e`: Playwright. It builds to `.e2e-dist/` and serves it with `vite preview` on 4173. It covers routes, the terminal, archives, reduced motion and mobile.
+- `npm run test:e2e`: Playwright. It builds the Pages artifact to `.e2e-dist/` and serves it with `e2e/pages-server.mjs` on 4173, which follows GitHub Pages' rules (real 404s, folder redirects). It covers routes, HTTP statuses, the terminal, archives, keyboard editing, reduced motion and mobile.
+- **CI**: `.github/workflows/ci.yml` runs lint, type check, unit tests, the Pages build and the e2e suite on every pull request.
 - `npm run lint`: ESLint. `npx tsc --noEmit -p tsconfig.app.json` runs the type check (strict mode).
 - `npx prettier --write <files>`: formatting (`.prettierrc.json`, 140 cols).
 - **Deploy**: `.github/workflows/vite-deploy.yml` builds and deploys on every push to `main`. `dist/` is committed, but CI rebuilds it. **Never edit `dist/` by hand, and don't commit local build output.** If you build locally, `git checkout -- dist` afterwards.
@@ -83,7 +84,7 @@ public/images, public/files, public/resume.pdf
 | `/blog/*` | Redirects old v3 URLs (map in `App.tsx`) |
 | `*` | NotFound |
 
-Pages are code-split. Deep links work on GitHub Pages because `404.html` is a copy of `index.html`. `/siteHist/**` files are static, so they're served directly.
+Pages are code-split. Known routes get their own `index.html` copy (200); unknown ones fall back to `404.html`, a copy of `index.html` that shows the not-found page. **Add a new top-level route to `staticRoutes.ts` too.** `/siteHist/**` files are static, so they're served directly.
 
 ## Conventions
 
@@ -116,6 +117,7 @@ Pages are code-split. Deep links work on GitHub Pages because `404.html` is a co
 - **Add a note**: create `src/content/notes/<slug>.tsx` (meta + Body; use plain semantic HTML, since `.prose-v4` styles it), register it in `notes` in `pages/Note.tsx`, and list it in `articles.ts`.
 - **Add or complete a credential**: edit `src/content/education.ts`. Switch `status` from `"planned"` to `"completed"` and add `issued`/`href` only after the user confirms completion.
 - **Replace the CV**: overwrite `public/resume.pdf` (path set in `profile.cvPath`) **and** update `src/content/cv.ts` to match, since the /cv page is a transcription. The phone number is deliberately left off the web page.
+- **Patch an archived build** (`public/siteHist/**`): avoid it; if unavoidable (security), make the smallest edit and record it in that folder's `ARCHIVE.md`.
 - **Add a reveal animation**: wrap content in `<Reveal variant=… index=…>` (index staggers by 70 ms). New variants belong in `index.css` under `.motion-ok`.
 - **Ship a new major portfolio version (v5)**:
   1. Tag the current release.

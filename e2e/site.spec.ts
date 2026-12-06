@@ -205,19 +205,43 @@ test.describe("terminal", () => {
 });
 
 test.describe("portfolio archive", () => {
-  for (const [label, path] of [
-    ["v1.0.0", "/siteHist/oldSite/index.html"],
-    ["v2.1.0", "/siteHist/index.html"],
-    ["v3.0.1", "/siteHist/v3/"],
-    ["v3.0.1 deep link", "/siteHist/v3/blog/AStar/"],
+  // Each archive must actually render its own content, not just answer 200.
+  for (const [label, path, content] of [
+    ["v1.0.0", "/siteHist/oldSite/index.html", "Reverse Pong"],
+    ["v2.1.0", "/siteHist/index.html", "Creative and passionate game designer"],
+    ["v3.0.1", "/siteHist/v3/", "JacobVillard/Dev"],
+    ["v3.0.1 deep link", "/siteHist/v3/blog/AStar/", "A* Pathfinding Project"],
   ] as const) {
-    test(`${label} is served and stays in the archive`, async ({ page }) => {
+    test(`${label} renders its own content and stays in the archive`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
-      await page.waitForTimeout(500);
+      await expect(page.locator("body")).toContainText(content);
+      await expect(page.locator("#hero-title")).toHaveCount(0); // not the v4 app
       expect(new URL(page.url()).pathname.startsWith("/siteHist")).toBe(true);
     });
   }
+
+  test("the archived v3 terminal shows API text as text, not HTML", async ({ page }) => {
+    // A hostile reply from a third-party API must not inject markup into the archive (same origin as v4).
+    await page.route("https://randomfox.ca/**", (route) =>
+      route.fulfill({ json: { image: "https://randomfox.ca/images/1.jpg <img src=x onerror=window.__pwned=1>" } }),
+    );
+    await page.goto("/siteHist/v3/");
+    const input = page.getByPlaceholder("Type a command...");
+    if (!(await input.isVisible()))
+      await page
+        .locator("button")
+        .filter({ hasText: /terminal/i })
+        .first()
+        .click();
+    await input.fill("fox");
+    await input.press("Enter");
+    const output = page.locator("div.text-terminal-cyan").last();
+    await expect(output).toContainText("<img src=x onerror=window.__pwned=1>");
+    await expect(output.locator("img")).toHaveCount(0);
+    await expect(output.locator("a")).toHaveAttribute("href", "https://randomfox.ca/images/1.jpg");
+    expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+  });
 
   test("version timeline launch links point at the archives", async ({ page }) => {
     await page.goto("/");
@@ -231,7 +255,83 @@ test.describe("portfolio archive", () => {
   });
 });
 
+test("the mobile menu scrolls so every link is reachable in landscape", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 330 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.locator("#mobile-menu");
+  await expect(menu).toBeVisible();
+  // The panel fills the viewport below the header (not clipped by the header's box).
+  const box = await menu.boundingBox();
+  expect(box && box.height).toBeGreaterThan(200);
+  const cv = menu.getByRole("link", { name: "CV", exact: true });
+  await cv.scrollIntoViewIfNeeded();
+  await expect(cv).toBeInViewport();
+  await cv.click();
+  await expect(page).toHaveURL(/\/cv$/);
+});
+
+test.describe("GitHub Pages artifact", () => {
+  test("direct links to real pages answer 200 and render", async ({ page, request }) => {
+    for (const path of ["/cv/", "/notes/", "/lab/pathfinding/", "/work/fallen-vestige/", "/work/archive/", "/notes/astar-pathfinding/"]) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+    const response = await page.goto("/work/fallen-vestige");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Fallen Vestige");
+  });
+
+  test("routes without a trailing slash redirect the way Pages does", async ({ request }) => {
+    const response = await request.get("/cv", { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe("/cv/");
+  });
+
+  test("unknown paths answer 404 and still show the not-found page", async ({ page }) => {
+    const response = await page.goto("/definitely/not/here");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("No path to this page.");
+  });
+
+  test("the build ships CNAME and .nojekyll", async ({ request }) => {
+    expect((await (await request.get("/CNAME")).text()).trim()).toBe("jacobvillard.com");
+    expect((await request.get("/.nojekyll")).status()).toBe(200);
+  });
+
+  test("a malformed URL fragment doesn't break the page", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/#%");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Jacob Villard");
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("interactive demos", () => {
+  test("the pathfinding grid can be edited and solved with the keyboard alone", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Keyboard editing is a desktop interaction");
+    await page.goto("/lab/pathfinding");
+    const grid = page.getByRole("application", { name: /Pathfinding grid/ });
+    await expect(grid).toBeVisible();
+    // Tab to "Clear walls", press it, then keep tabbing to the grid.
+    const tabTo = async (matches: () => Promise<boolean>) => {
+      for (let i = 0; i < 80 && !(await matches()); i++) await page.keyboard.press("Tab");
+      expect(await matches()).toBe(true);
+    };
+    await tabTo(() => page.evaluate(() => document.activeElement?.textContent?.trim() === "Clear walls"));
+    await page.keyboard.press("Enter");
+    await tabTo(() => page.evaluate(() => document.activeElement?.getAttribute("role") === "application"));
+    const cursor = page.getByTestId("grid-cursor");
+    await expect(cursor).toContainText("start");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(cursor).toContainText("Wall placed");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("g");
+    await expect(cursor).toContainText("Goal moved");
+    await expect(page.locator("p[aria-live=polite]").filter({ hasText: "found a path" })).toHaveCount(1);
+  });
+
   test("pathfinding lab measures both algorithms", async ({ page }) => {
     await page.goto("/lab/pathfinding");
     await expect(page.getByText("median time").first()).toBeVisible();
