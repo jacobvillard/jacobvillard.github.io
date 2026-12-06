@@ -1,15 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import {
-  buildHierarchy,
-  findGridPath,
-  findHierarchicalPath,
-  generateScenario,
-  Grid,
-  type HierarchicalGraph,
-  type Point,
-} from "@/lib/pathfinding";
+import { buildHierarchy, findGridPath, findHierarchicalPath, Grid, type HierarchicalGraph, type Point } from "@/lib/pathfinding";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatMs, medianTime } from "./measure";
+import { pickMap } from "./mapPicker";
 import { buildDurations, phaseProgress, totalDuration, type PhaseDurations } from "./timeline";
 import { useInView } from "@/hooks/useInView";
 
@@ -67,7 +60,12 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size] = useState(() => (typeof window !== "undefined" && window.innerWidth < 640 ? sizes.narrow : sizes.wide));
   const [seed, setSeed] = useState(17);
-  const initial = useMemo(() => generateScenario({ width: size.w, height: size.h, seed, wallDensity: 0.26 }), [seed, size]);
+  // Maps alternate between layouts built to favour flat A* (open fields) and hierarchical A* (barriers).
+  const initial = useMemo(
+    () => pickMap({ width: size.w, height: size.h, clusterSize: CLUSTER, seed, favour: seed % 2 === 1 ? "hpa" : "astar" }),
+    [seed, size, CLUSTER],
+  );
+  const [edited, setEdited] = useState(false);
   const [grid, setGrid] = useState<Grid>(initial.grid);
   const [start, setStart] = useState<Point>(initial.start);
   const [goal, setGoal] = useState<Point>(initial.goal);
@@ -88,6 +86,7 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
     setGrid(initial.grid.clone());
     setStart(initial.start);
     setGoal(initial.goal);
+    setEdited(false);
   }, [initial]);
 
   const hierarchy: HierarchicalGraph = useMemo(() => buildHierarchy(grid, CLUSTER), [grid, CLUSTER]);
@@ -323,6 +322,7 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
 
   const applyDrag = (p: Point) => {
     const mode = drag.current;
+    if (mode) setEdited(true);
     if (mode === "start" && grid.isWalkable(p.x, p.y) && !same(p, goal)) setStart(p);
     else if (mode === "goal" && grid.isWalkable(p.x, p.y) && !same(p, start)) setGoal(p);
     else if ((mode === "wall" || mode === "erase") && !same(p, start) && !same(p, goal)) {
@@ -353,7 +353,18 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
     drag.current = null;
   };
 
-  const clearWalls = () => setGrid(new Grid(grid.width, grid.height));
+  const clearWalls = () => {
+    setEdited(true);
+    setGrid(new Grid(grid.width, grid.height));
+  };
+
+  const name = (a: "astar" | "hpa") => (a === "astar" ? "flat A*" : "hierarchical A*");
+  const faster: "astar" | "hpa" | null =
+    stats.astar?.ms != null && stats.hpa?.ms != null && stats.astar.cost != null && stats.hpa.cost != null
+      ? stats.astar.ms <= stats.hpa.ms
+        ? "astar"
+        : "hpa"
+      : null;
 
   const active = stats[algorithm];
   return (
@@ -500,6 +511,20 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
           );
         })}
       </div>
+      <p className="mt-3 font-mono text-[0.75rem] text-muted" aria-live="polite" data-testid="map-verdict">
+        {edited ? "Your edited map" : `This map was generated to favour ${name(initial.favour)}`}
+        {faster && (
+          <>
+            {" · "}measured faster here: <span className="text-fg">{name(faster)}</span>
+          </>
+        )}
+        {!edited && " · New map alternates between the two."}
+      </p>
+      <p className="mt-2 text-xs leading-relaxed text-faint">
+        Open fields suit flat A*: it heads almost straight for the goal, while hierarchical A* still pays to join the start and goal to the
+        cluster graph and refine every hop. Walls with gaps at alternating ends suit hierarchical A*: the heuristic keeps pulling flat A*
+        into the dead end behind each wall, while the cluster plan already knows the way round.
+      </p>
       <p className="mt-3 text-xs leading-relaxed text-faint">
         Times are measured in your browser just now with <code>performance.now()</code>. Browsers round that clock (Chrome to 100 µs), so
         each search is repeated in batches long enough to time accurately and the per-run median is shown. Hierarchical figures exclude the

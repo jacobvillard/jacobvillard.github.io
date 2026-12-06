@@ -34,11 +34,11 @@ describe("medianTime", () => {
 
 describe("formatMs", () => {
   it("never shows a fake 0", () => {
-    expect(formatMs(0)).toBe("< timer resolution");
+    expect(formatMs(0)).toBe("< 0.001 ms");
   });
-  it("uses µs below 0.1 ms and ms above", () => {
-    expect(formatMs(0.0042)).toBe("4.2 µs");
-    expect(formatMs(0.05)).toBe("50 µs");
+  it("always uses milliseconds", () => {
+    expect(formatMs(0.0042)).toBe("0.004 ms");
+    expect(formatMs(0.072)).toBe("0.072 ms");
     expect(formatMs(1.234)).toBe("1.23 ms");
     expect(formatMs(12.34)).toBe("12.3 ms");
   });

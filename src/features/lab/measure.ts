@@ -38,10 +38,10 @@ export function medianTime(run: () => void, options: TimingOptions = {}): number
 }
 
 /** Formats milliseconds with sensible precision (µs for tiny values). */
+/** Always in milliseconds, with enough decimals that sub-millisecond searches stay distinguishable. */
 export function formatMs(ms: number): string {
-  if (ms === 0) return "< timer resolution";
-  const us = ms * 1000;
-  if (ms < 0.1) return `${us < 10 ? us.toFixed(1) : us.toFixed(0)} µs`;
+  if (ms < 0.001) return "< 0.001 ms";
+  if (ms < 1) return `${ms.toFixed(3)} ms`;
   if (ms < 10) return `${ms.toFixed(2)} ms`;
   return `${ms.toFixed(1)} ms`;
 }
