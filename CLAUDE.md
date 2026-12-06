@@ -29,6 +29,7 @@ tailwind.config.ts        Maps tokens → Tailwind colours (ink surface raised l
 
 src/content/              ALL site copy and data, typed (types.ts). Edit content here, not in components.
   profile.ts              Name, role, current position, links, cvPath
+  cv.ts                   The web CV (/cv), transcribed from public/resume.pdf; `**bold**` parsed by cvText.ts
   projects.ts             `projects` (featured, ordered = homepage order) + `archive` (secondary collection)
   caseStudies.tsx         Long-form case study sections per project slug (JSX, with CodeBlock/Figure)
   experience.ts skills.ts education.ts articles.ts
@@ -75,7 +76,8 @@ public/images, public/files, public/resume.pdf
 | `/` | Home |
 | `/work/:slug` | CaseStudy (slug from `projects.ts`; unknown slug → 404) |
 | `/work/archive` | Archive |
-| `/notes` | Notes index (filters: technical / dev logs / design) |
+| `/cv` | Web version of the CV: same content as the PDF, a Download PDF button, and a print stylesheet (two A4 pages) |
+| `/notes` | Notes index (filters: technical / dev logs / design; `?kind=devlog` preselects one) |
 | `/notes/:slug` | Note: a TSX module in the `notes` map in `pages/Note.tsx`, or an imported WordPress post |
 | `/lab/pathfinding` | PathfindingLab |
 | `/blog/*` | Redirects old v3 URLs (map in `App.tsx`) |
@@ -113,7 +115,7 @@ Pages are code-split. Deep links work on GitHub Pages because `404.html` is a co
 - **Link a skill to evidence**: set `evidence` in `skills.ts` to a project slug, a route (`/#role-…`, `/notes/…`), an https URL, or `{ href, label }`; arrays give several links.
 - **Add a note**: create `src/content/notes/<slug>.tsx` (meta + Body; use plain semantic HTML, since `.prose-v4` styles it), register it in `notes` in `pages/Note.tsx`, and list it in `articles.ts`.
 - **Add or complete a credential**: edit `src/content/education.ts`. Switch `status` from `"planned"` to `"completed"` and add `issued`/`href` only after the user confirms completion.
-- **Replace the CV**: overwrite `public/resume.pdf` (path set in `profile.cvPath`).
+- **Replace the CV**: overwrite `public/resume.pdf` (path set in `profile.cvPath`) **and** update `src/content/cv.ts` to match, since the /cv page is a transcription. The phone number is deliberately left off the web page.
 - **Add a reveal animation**: wrap content in `<Reveal variant=… index=…>` (index staggers by 70 ms). New variants belong in `index.css` under `.motion-ok`.
 - **Ship a new major portfolio version (v5)**:
   1. Tag the current release.

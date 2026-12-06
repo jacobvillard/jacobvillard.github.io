@@ -16,7 +16,7 @@ test.describe("home page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Jacob Villard");
     await expect(page.locator("#boot")).toHaveCount(0);
     await expect(page.getByText("Software QA Tester", { exact: false }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Download CV" })).toHaveAttribute("href", "/resume.pdf");
+    await expect(page.locator("#top").getByRole("link", { name: "CV", exact: true })).toHaveAttribute("href", "/cv");
     expect(errors).toEqual([]);
   });
 
@@ -67,6 +67,18 @@ test.describe("home page", () => {
     await expect(card("Tetris inventory").locator("[role=group][aria-label^='Chest grid'] button").first()).toBeVisible();
   });
 
+  test("the web CV matches the PDF's sections and offers the PDF", async ({ page }) => {
+    await page.goto("/cv");
+    await expect(page.getByRole("link", { name: "Download PDF" })).toHaveAttribute("href", "/resume.pdf");
+    for (const heading of ["Summary", "Experience", "Projects", "Technical skills", "Certifications", "Education"]) {
+      await expect(page.locator("#cv").getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    }
+    await expect(page.locator("#cv")).toContainText("Foundational C# with Microsoft");
+    await page.locator("#cv").getByRole("link", { name: "Development Blog" }).click();
+    await expect(page).toHaveURL(/\/notes\?kind=devlog$/);
+    await expect(page.getByRole("button", { name: /Fallen Vestige dev logs/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("archive preview links into the archive page", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("link", { name: /Browse all \d+ projects/ })).toHaveAttribute("href", "/work/archive");
@@ -102,6 +114,7 @@ test.describe("routes", () => {
     ["/notes/crazy-chess", "chess"],
     ["/notes/imager", "social media app"],
     ["/notes", "Writing"],
+    ["/cv", "Jacob Villard"],
     ["/notes/astar-pathfinding", "A* Pathfinding"],
     ["/notes/tetris-inventory-journey", "Tetris"],
     ["/notes/fygp-level-design", "Level Design"],

@@ -116,9 +116,9 @@ export function SiteHeader() {
             <span className="text-signal">$</span> terminal
             <kbd className="ml-1 hidden border hairline px-1 text-[0.65rem] text-faint md:inline">`</kbd>
           </button>
-          <a href={profile.cvPath} className="btn btn-primary hidden h-8 px-3 text-[0.72rem] sm:inline-flex" download>
+          <Link to="/cv" className="btn btn-primary hidden h-8 px-3 text-[0.72rem] sm:inline-flex">
             CV
-          </a>
+          </Link>
           <button
             type="button"
             className="btn h-8 w-8 justify-center px-0 lg:hidden"
@@ -128,8 +128,12 @@ export function SiteHeader() {
             onClick={() => setMenuOpen((o) => !o)}
           >
             <span className="relative block h-2.5 w-3.5">
-              <span className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 rotate-45" : "top-0"}`} />
-              <span className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 -rotate-45" : "top-2"}`} />
+              <span
+                className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 rotate-45" : "top-0"}`}
+              />
+              <span
+                className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 -rotate-45" : "top-2"}`}
+              />
             </span>
           </button>
         </div>
@@ -151,10 +155,19 @@ export function SiteHeader() {
               </a>
             ))}
             <div className="mt-8 flex gap-3">
-              <button type="button" className="btn" onClick={() => { setMenuOpen(false); terminalController.open(); }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setMenuOpen(false);
+                  terminalController.open();
+                }}
+              >
                 <span className="text-signal">$</span> terminal
               </button>
-              <a href={profile.cvPath} className="btn btn-primary" download>Download CV</a>
+              <Link to="/cv" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
+                CV
+              </Link>
             </div>
           </nav>
         </div>
@@ -170,7 +183,13 @@ function Mark() {
       {[3, 11, 19].flatMap((y) =>
         [3, 11, 19].map((x) => <rect key={`${x}-${y}`} x={x - 1.5} y={y - 1.5} width="3" height="3" fill="rgb(var(--line) / 0.35)" />),
       )}
-      <path d="M3 19 L3 11 L19 11 L19 3" fill="none" stroke="rgb(var(--path))" strokeWidth="1.5" className="transition-[stroke-dashoffset] duration-slow ease-out [stroke-dasharray:40] group-hover:[stroke-dashoffset:40]" />
+      <path
+        d="M3 19 L3 11 L19 11 L19 3"
+        fill="none"
+        stroke="rgb(var(--path))"
+        strokeWidth="1.5"
+        className="transition-[stroke-dashoffset] duration-slow ease-out [stroke-dasharray:40] group-hover:[stroke-dashoffset:40]"
+      />
       <rect x="1.5" y="17.5" width="3" height="3" fill="rgb(var(--fg))" />
       <rect x="17.5" y="1.5" width="3" height="3" fill="rgb(var(--path))" />
     </svg>

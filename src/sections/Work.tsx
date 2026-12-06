@@ -94,12 +94,10 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             ),
           )}
         </Reveal>
-        {project.showcase && (
-          // The card holds the playable demo, so the original footage (or diagram) sits here, beside it.
+        {project.showcase && project.media.type === "youtube" && (
+          // The card holds the playable demo, so the original footage sits here, beside it.
           <Reveal index={7} variant="fade" className="mt-10">
-            <p className="label mb-3">
-              {project.media.type === "youtube" ? "Original Unity footage" : "How the game's pipeline fits together"}
-            </p>
+            <p className="label mb-3">Original Unity footage</p>
             <Media media={project.media} className="border hairline" />
           </Reveal>
         )}

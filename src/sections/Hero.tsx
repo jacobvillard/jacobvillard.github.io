@@ -49,7 +49,9 @@ export function Hero() {
 
           <h1 id="hero-title" className="text-display-xl">
             <span className="hero-line block overflow-hidden">
-              <span className="block" style={{ "--d": "80ms" } as React.CSSProperties}>Jacob Villard</span>
+              <span className="block" style={{ "--d": "80ms" } as React.CSSProperties}>
+                Jacob Villard
+              </span>
             </span>
             <span className="hero-line block overflow-hidden text-muted">
               <span className="block" style={{ "--d": "180ms" } as React.CSSProperties}>
@@ -58,11 +60,17 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="hero-in mt-8 max-w-[38rem] text-lg leading-relaxed text-fg/80 md:text-xl" style={{ "--d": "320ms" } as React.CSSProperties}>
+          <p
+            className="hero-in mt-8 max-w-[38rem] text-lg leading-relaxed text-fg/80 md:text-xl"
+            style={{ "--d": "320ms" } as React.CSSProperties}
+          >
             {profile.intro}
           </p>
 
-          <dl className="hero-in mt-10 grid max-w-[40rem] grid-cols-2 gap-px border hairline bg-line/10 sm:grid-cols-3" style={{ "--d": "420ms" } as React.CSSProperties}>
+          <dl
+            className="hero-in mt-10 grid max-w-[40rem] grid-cols-2 gap-px border hairline bg-line/10 sm:grid-cols-3"
+            style={{ "--d": "420ms" } as React.CSSProperties}
+          >
             {[
               ["Degree", "BSc Games Design & Production, First-Class"],
               ["Core stack", profile.coreStack.join(" · ")],
@@ -77,16 +85,25 @@ export function Hero() {
 
           <div className="hero-in mt-10 flex flex-wrap items-center gap-3" style={{ "--d": "520ms" } as React.CSSProperties}>
             <a href="#work" className="btn btn-primary">
-              View selected work <span className="arrow" aria-hidden>→</span>
+              View selected work{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </a>
-            <a href={profile.cvPath} download className="btn">
-              Download CV
-            </a>
+            <Link to="/cv" className="btn">
+              CV
+            </Link>
             <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="btn">
-              GitHub <span aria-hidden className="text-faint">↗</span>
+              GitHub{" "}
+              <span aria-hidden className="text-faint">
+                ↗
+              </span>
             </a>
             <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="btn">
-              LinkedIn <span aria-hidden className="text-faint">↗</span>
+              LinkedIn{" "}
+              <span aria-hidden className="text-faint">
+                ↗
+              </span>
             </a>
           </div>
         </div>
@@ -96,7 +113,10 @@ export function Hero() {
         <p className="hero-in label hidden sm:block" style={{ "--d": "700ms" } as React.CSSProperties}>
           The graph behind this text is running a real A* search
           <span className="text-faint"> — </span>
-          <Link to="/lab/pathfinding" className="pointer-events-auto text-fg underline decoration-line/30 underline-offset-4 hover:text-signal">
+          <Link
+            to="/lab/pathfinding"
+            className="pointer-events-auto text-fg underline decoration-line/30 underline-offset-4 hover:text-signal"
+          >
             try it yourself
           </Link>
         </p>
@@ -106,7 +126,11 @@ export function Hero() {
           className="hero-in label pointer-events-auto hover:text-fg"
           style={{ "--d": "760ms" } as React.CSSProperties}
         >
-          <span className="text-signal">$</span> <span className="hidden [@media(pointer:fine)]:inline">press <kbd className="border hairline px-1 text-fg">`</kbd> for</span><span className="[@media(pointer:fine)]:hidden">open</span> the terminal
+          <span className="text-signal">$</span>{" "}
+          <span className="hidden [@media(pointer:fine)]:inline">
+            press <kbd className="border hairline px-1 text-fg">`</kbd> for
+          </span>
+          <span className="[@media(pointer:fine)]:hidden">open</span> the terminal
         </button>
       </div>
     </section>

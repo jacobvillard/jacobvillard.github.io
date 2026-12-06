@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { allWriting, type WritingKind } from "@/content/writing";
 import { Reveal } from "@/components/motion/Reveal";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -18,7 +18,9 @@ const formatDate = (iso: string) =>
 export default function Notes() {
   useDocumentTitle("Writing");
   const entries = useMemo(allWriting, []);
-  const [filter, setFilter] = useState<"all" | WritingKind>("all");
+  const [params] = useSearchParams();
+  const requested = params.get("kind");
+  const [filter, setFilter] = useState<"all" | WritingKind>(() => FILTERS.find((f) => f.id === requested)?.id ?? "all");
   const shown = filter === "all" ? entries : entries.filter((e) => e.kind === filter);
 
   return (

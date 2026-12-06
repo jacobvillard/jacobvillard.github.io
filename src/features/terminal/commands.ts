@@ -108,9 +108,9 @@ const definitions: CommandDefinition[] = [
   {
     name: "cv",
     aliases: ["resume"],
-    summary: "Open my CV (PDF)",
+    summary: "Open my CV (web version, with a PDF download)",
     group: "About",
-    run: () => result([line(t("Opening CV… "), link("resume.pdf", profile.cvPath, true))], { type: "open-url", href: profile.cvPath }),
+    run: () => result([line(t("→ /cv  "), t("PDF: ", "muted"), link("resume.pdf", profile.cvPath, true))], { type: "navigate", to: "/cv" }),
   },
   { name: "github", summary: "Open my GitHub", group: "About", run: () => openUrl("GitHub", profile.links.github) },
   { name: "linkedin", summary: "Open my LinkedIn", group: "About", run: () => openUrl("LinkedIn", profile.links.linkedin) },

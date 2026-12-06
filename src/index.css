@@ -199,3 +199,39 @@
 
 /* Thin scrollbar that matches the palette. */
 * { scrollbar-width: thin; scrollbar-color: rgb(var(--line) / 0.2) transparent; }
+
+/* ---- Printing the CV (/cv) -------------------------------------------------------
+   Only the CV article prints, on white, with the dark theme's tokens swapped for ink-on-paper
+   values. Reveal animations are forced to their end state, since sections that were never
+   scrolled into view would otherwise print blank. */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html:has(#cv) {
+    --ink: 255 255 255;
+    --surface: 255 255 255;
+    --raised: 245 245 245;
+    --line: 0 0 0;
+    --fg: 15 15 15;
+    --muted: 55 55 55;
+    --faint: 110 110 110;
+    --signal: 20 110 60;
+    --path: 150 95 0;
+    background: #fff;
+    color-scheme: light; /* the boot styles set "dark", which makes Chrome paint the page margins dark */
+    font-size: 12px; /* every rem-based size scales down to paper proportions */
+  }
+  html:has(#cv) body { background: #fff; }
+  html:has(#cv) body * { visibility: hidden; }
+  html:has(#cv) #cv,
+  html:has(#cv) #cv * { visibility: visible; }
+  html:has(#cv) #cv { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; margin: 0; }
+  html:has(#cv) #cv * { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+  html:has(#cv) .cv-screen-only { display: none !important; }
+  #cv .text-display-lg { font-size: 26pt; line-height: 1; }
+  #cv header { padding-bottom: 10pt; }
+  #cv .cv-section { padding-block: 9pt; grid-template-columns: 8.5rem 1fr; gap: 1.25rem; }
+  #cv .cv-section h2 { break-after: avoid; }
+  #cv .cv-entry,
+  #cv li { break-inside: avoid; }
+  #cv a { color: rgb(20 60 140); text-decoration: none; }
+}

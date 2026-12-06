@@ -1,25 +1,47 @@
 /**
- * Honest timing for the lab: runs a function repeatedly and reports the
- * median wall-clock time measured with performance.now() in the visitor's
- * own browser. Median (not mean) so one GC pause doesn't skew the number.
+ * Honest timing for the lab, measured with performance.now() in the visitor's own browser.
+ *
+ * Browsers deliberately coarsen performance.now() (Chrome to 100 µs unless the page is
+ * cross-origin isolated), and one A* search on this grid takes a few microseconds, so timing
+ * single runs only ever reads 0 or 100 µs. Instead each sample times a *batch*: the search is
+ * repeated until the batch lasts well beyond the timer's step, and the batch time is divided
+ * by the run count. The result is the median of several batches, so one GC pause doesn't skew it.
  */
-export function medianTime(run: () => void, iterations = 25): number {
-  const samples: number[] = [];
-  for (let i = 0; i < iterations; i++) {
-    const start = performance.now();
-    run();
-    samples.push(performance.now() - start);
-  }
-  samples.sort((a, b) => a - b);
-  const mid = Math.floor(samples.length / 2);
-  return samples.length % 2 ? samples[mid] : (samples[mid - 1] + samples[mid]) / 2;
+export interface TimingOptions {
+  /** Number of timed batches; the median is reported. */
+  samples?: number;
+  /** Grow each batch until it takes at least this long (ms). */
+  minBatchMs?: number;
+  /** Upper bound on runs per batch, so a slow search can't stall the page. */
+  maxRunsPerBatch?: number;
+  /** Clock, injectable for tests. */
+  now?: () => number;
+}
+
+export function medianTime(run: () => void, options: TimingOptions = {}): number {
+  const { samples = 7, minBatchMs = 3, maxRunsPerBatch = 4096, now = () => performance.now() } = options;
+  const timeBatch = (runs: number) => {
+    const start = now();
+    for (let i = 0; i < runs; i++) run();
+    return now() - start;
+  };
+
+  // Calibrate: double the batch size until one batch outlasts the timer resolution comfortably.
+  let runs = 1;
+  while (runs < maxRunsPerBatch && timeBatch(runs) < minBatchMs) runs *= 2;
+
+  const perRun: number[] = [];
+  for (let i = 0; i < samples; i++) perRun.push(timeBatch(runs) / runs);
+  perRun.sort((a, b) => a - b);
+  const mid = Math.floor(perRun.length / 2);
+  return perRun.length % 2 ? perRun[mid] : (perRun[mid - 1] + perRun[mid]) / 2;
 }
 
 /** Formats milliseconds with sensible precision (µs for tiny values). */
 export function formatMs(ms: number): string {
-  // Browsers coarsen performance.now() (often to 0.1 ms), so a 0 median means "faster than the clock can see".
   if (ms === 0) return "< timer resolution";
-  if (ms < 0.1) return `${(ms * 1000).toFixed(0)} µs`;
+  const us = ms * 1000;
+  if (ms < 0.1) return `${us < 10 ? us.toFixed(1) : us.toFixed(0)} µs`;
   if (ms < 10) return `${ms.toFixed(2)} ms`;
   return `${ms.toFixed(1)} ms`;
 }

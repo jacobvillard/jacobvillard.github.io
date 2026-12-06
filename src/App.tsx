@@ -13,6 +13,7 @@ const CaseStudy = lazy(() => import("@/pages/CaseStudy"));
 const Archive = lazy(() => import("@/pages/Archive"));
 const Note = lazy(() => import("@/pages/Note"));
 const Notes = lazy(() => import("@/pages/Notes"));
+const Cv = lazy(() => import("@/pages/Cv"));
 const PathfindingLab = lazy(() => import("@/pages/PathfindingLab"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
@@ -89,6 +90,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/work/archive" element={<Archive />} />
               <Route path="/work/:slug" element={<CaseStudy />} />
+              <Route path="/cv" element={<Cv />} />
               <Route path="/notes" element={<Notes />} />
               <Route path="/notes/:slug" element={<Note />} />
               <Route path="/lab/pathfinding" element={<PathfindingLab />} />

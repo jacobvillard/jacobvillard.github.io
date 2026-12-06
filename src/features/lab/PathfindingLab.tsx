@@ -501,8 +501,9 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
         })}
       </div>
       <p className="mt-3 text-xs leading-relaxed text-faint">
-        Times are the median of 25 runs measured with <code>performance.now()</code> in your browser just now; hierarchical figures exclude
-        the one-off cluster precomputation ({hierarchy.buildExpanded} node expansions), which a game amortises across every query.
+        Times are measured in your browser just now with <code>performance.now()</code>. Browsers round that clock (Chrome to 100 µs), so
+        each search is repeated in batches long enough to time accurately and the per-run median is shown. Hierarchical figures exclude the
+        one-off cluster precomputation ({hierarchy.buildExpanded} node expansions), which a game amortises across every query.
         {active && stats.astar?.cost != null && stats.hpa?.cost != null && stats.hpa.cost > stats.astar.cost && (
           <>
             {" "}
