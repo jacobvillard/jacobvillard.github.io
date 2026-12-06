@@ -10,7 +10,13 @@ export const skills: SkillGroup[] = [
   {
     name: "Programming",
     items: [
-      { name: "C#", evidence: "fallen-vestige" },
+      {
+        name: "C#",
+        evidence: [
+          "fallen-vestige",
+          { href: "https://www.freecodecamp.org/certification/jacobvillard/foundational-c-sharp-with-microsoft", label: "C# certificate" },
+        ],
+      },
       { name: "C++", evidence: "gobsmacked" },
       { name: "TypeScript / JavaScript", evidence: "/lab/pathfinding" },
       { name: "Python" },

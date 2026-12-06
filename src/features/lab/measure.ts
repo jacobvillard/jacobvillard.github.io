@@ -17,6 +17,8 @@ export function medianTime(run: () => void, iterations = 25): number {
 
 /** Formats milliseconds with sensible precision (µs for tiny values). */
 export function formatMs(ms: number): string {
+  // Browsers coarsen performance.now() (often to 0.1 ms), so a 0 median means "faster than the clock can see".
+  if (ms === 0) return "< timer resolution";
   if (ms < 0.1) return `${(ms * 1000).toFixed(0)} µs`;
   if (ms < 10) return `${ms.toFixed(2)} ms`;
   return `${ms.toFixed(1)} ms`;

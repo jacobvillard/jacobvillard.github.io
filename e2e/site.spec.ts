@@ -22,9 +22,14 @@ test.describe("home page", () => {
 
   test("has every homepage section in the specified order", async ({ page }) => {
     await page.goto("/");
-    const ids = await page.locator("main section[id]").evaluateAll((sections) => sections.map((s) => s.id));
     const expected = ["top", "work", "experience", "skills", "education", "writing", "versions", "contact"];
-    expect(ids.filter((id) => expected.includes(id))).toEqual(expected);
+    // Poll: under parallel load the page may still be rendering when it first settles.
+    await expect
+      .poll(async () => {
+        const ids = await page.locator("main section[id]").evaluateAll((sections) => sections.map((s) => s.id));
+        return ids.filter((id) => expected.includes(id));
+      })
+      .toEqual(expected);
   });
 
   test("primary navigation scrolls to a section", async ({ page }) => {
@@ -47,6 +52,19 @@ test.describe("home page", () => {
     await expect(page.locator("#skills a[href='/#role-light-wonder']").first()).toBeAttached();
     await expect(page.locator("#education a[href^='https://academy.claude.com/verify/']")).toHaveCount(2);
     await expect(page.locator("#education")).toContainText("Religious Studies");
+  });
+
+  test("project cards contain the playable demos", async ({ page }) => {
+    await page.goto("/");
+    const card = (title: string) => page.locator(`#work figure[aria-label='Playable demo: ${title}']`);
+    await card("Hierarchical A* viewer").scrollIntoViewIfNeeded();
+    await expect(card("Hierarchical A* viewer").locator("canvas")).toBeVisible();
+    await expect(card("Hierarchical A* viewer")).toContainText("derived from the original Unity C# source");
+    await card("Brewing station").scrollIntoViewIfNeeded();
+    await card("Brewing station").getByRole("button", { name: "Water", exact: true }).click();
+    await expect(card("Brewing station")).toContainText("0.25 / 1");
+    await card("Tetris inventory").scrollIntoViewIfNeeded();
+    await expect(card("Tetris inventory").locator("[role=group][aria-label^='Chest grid'] button").first()).toBeVisible();
   });
 
   test("archive preview links into the archive page", async ({ page }) => {
@@ -236,6 +254,7 @@ test.describe("interactive demos", () => {
   test("inventory: right-click uses an item", async ({ page }) => {
     await page.goto("/work/tetris-inventory");
     const chest = page.locator("[role=group][aria-label^='Chest grid'] button");
+    await expect(chest.first()).toBeVisible(); // the showcase is lazy: count only once it has rendered
     const before = await chest.count();
     await chest.first().click({ button: "right" });
     await expect(chest).toHaveCount(before - 1);

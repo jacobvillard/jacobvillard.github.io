@@ -188,10 +188,16 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       const gap = Math.max(1, cell * 0.08);
       const rect = (x: number, y: number) => [x * cell + gap / 2, y * cell + gap / 2, cell - gap, cell - gap] as const;
 
+      // Open floor: faint tiles. Walls: solid, full-cell blocks so neighbouring walls merge into
+      // obvious obstacles, in a neutral tone that never competes with the green search or amber path.
+      ctx.fillStyle = `rgb(${line} / 0.05)`;
+      for (let y = 0; y < grid.height; y++) {
+        for (let x = 0; x < grid.width; x++) if (grid.isWalkable(x, y)) ctx.fillRect(...rect(x, y));
+      }
+      ctx.fillStyle = `rgb(${fg} / 0.58)`;
       for (let y = 0; y < grid.height; y++) {
         for (let x = 0; x < grid.width; x++) {
-          ctx.fillStyle = grid.isWalkable(x, y) ? `rgb(${line} / 0.04)` : `rgb(${line} / 0.34)`;
-          ctx.fillRect(...rect(x, y));
+          if (!grid.isWalkable(x, y)) ctx.fillRect(x * cell - 0.25, y * cell - 0.25, cell + 0.5, cell + 0.5);
         }
       }
 
@@ -249,12 +255,22 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
         ctx.stroke();
       }
 
-      ctx.fillStyle = `rgb(${fg})`;
-      ctx.fillRect(...rect(start.x, start.y));
-      ctx.strokeStyle = `rgb(${amber})`;
-      ctx.lineWidth = 2;
-      const [gx, gy, gw, gh] = rect(goal.x, goal.y);
-      ctx.strokeRect(gx + 1, gy + 1, gw - 2, gh - 2);
+      // Start and goal: markers larger than a cell, with a dark ring so they read on any tile.
+      const marker = (p: Point, fill: string) => {
+        const r = Math.max(4, cell * 0.62);
+        // Keep the whole marker on the canvas when it sits on an edge cell.
+        const cx = Math.min(Math.max(p.x * cell + cell / 2, r + 1), width - r - 1);
+        const cy = Math.min(Math.max(p.y * cell + cell / 2, r + 1), height - r - 1);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.5, cell * 0.16);
+        ctx.strokeStyle = "rgb(10 10 10)";
+        ctx.stroke();
+      };
+      marker(start, `rgb(${fg})`);
+      marker(goal, `rgb(${amber})`);
     };
     drawRef.current = draw;
     draw();
@@ -366,12 +382,43 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
             Show clusters ({CLUSTER}×{CLUSTER}) & entrances
           </label>
         )}
-        {!compact && (
-          <span className="text-faint">Drag on the grid to draw or erase walls · drag the white start or amber goal to move them</span>
-        )}
+        {!compact && <span className="text-faint">Drag on the grid to draw or erase walls · drag the start or goal to move them</span>}
       </div>
 
-      <div ref={wrapRef} className="mt-4 w-full touch-none select-none">
+      <ul aria-label="Legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[0.7rem] text-muted">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 bg-fg/60" />
+          Wall
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 border hairline bg-line/5" />
+          Open
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 bg-signal/30" />
+          Explored by A*
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 bg-path" />
+          Path
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 rounded-full bg-fg" />
+          Start
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3 w-3 rounded-full bg-path" />
+          Goal
+        </li>
+        {algorithm === "hpa" && showClusters && (
+          <li className="flex items-center gap-2">
+            <span aria-hidden className="h-1.5 w-1.5 bg-signal/70" />
+            Cluster entrance
+          </li>
+        )}
+      </ul>
+
+      <div ref={wrapRef} className="mt-3 w-full touch-none select-none">
         <canvas
           ref={canvasRef}
           className="block w-full cursor-crosshair"

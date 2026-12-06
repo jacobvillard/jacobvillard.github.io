@@ -20,6 +20,7 @@ import {
 import { closestRecipe } from "./diagnose";
 import { LiquidRenderer } from "./LiquidRenderer";
 import { recipes } from "./recipes";
+import type { ShowcaseProps } from "@/components/showcase/registry";
 import { LIQUIDS, PETAL_TYPES, type CauldronContents, type Liquid, type PetalState, type PetalType } from "./types";
 
 /** Original durations (seconds) in the game, and how much faster this showcase runs them. */
@@ -45,7 +46,7 @@ let nextUid = 1;
  * PotionRecipeBook.Matches (brew.ts), the mortar needs 3 petals of one type
  * (MortarStation) and each liquid is capped at 1 (Cauldron.maxLiquidAmount).
  */
-export default function PotionShowcase() {
+export default function PotionShowcase({ variant = "page" }: ShowcaseProps) {
   const reduced = useReducedMotion();
   const visible = usePageVisible();
   const { ref: viewRef, inView } = useInView<HTMLDivElement>({ rootMargin: "100px" });
@@ -315,7 +316,7 @@ export default function PotionShowcase() {
         </section>
 
         <section aria-labelledby="bench-h">
-          <h4 id="bench-h" className="label mb-2 flex justify-between">
+          <h4 id="bench-h" className="label mb-2 flex flex-wrap justify-between gap-x-3">
             Workbench
             <span className="text-faint">
               dry & cook ×{SPEED_UP} speed ({GAME_SECONDS.dry}s in game)
@@ -369,41 +370,43 @@ export default function PotionShowcase() {
               const ready = bench.filter((item) => item.kind === "petal" && item.type === type && !item.busy).length;
               return (
                 <button key={type} type="button" className="btn" disabled={ready < PETALS_PER_BATCH} onClick={() => grind(type)}>
-                  Mortar: {PETALS_PER_BATCH} {PETAL_NAMES[type].toLowerCase()} → dust
+                  Grind {PETALS_PER_BATCH} {PETAL_NAMES[type].toLowerCase()} → dust
                 </button>
               );
             })}
           </div>
         </section>
 
-        <section aria-labelledby="dex-h">
-          <h4 id="dex-h" className="label mb-2 flex justify-between">
-            Potiondex
-            <span className="text-faint">
-              {brewed.size} / {recipes.length} brewed
-            </span>
-          </h4>
-          <ul className="flex flex-wrap gap-1">
-            {recipes.map((recipe) => {
-              const reachable = isReachable(recipe);
-              const done = brewed.has(recipe.name);
-              return (
-                <li
-                  key={recipe.name}
-                  className={`border px-1.5 py-0.5 text-[0.65rem] ${
-                    done ? "border-signal text-signal" : reachable ? "border-line/30 text-fg" : "border-line/10 text-faint"
-                  }`}
-                  title={reachable ? "Brewable with ingredients the game already produces" : "Needs herbs the game doesn't produce yet"}
-                >
-                  {recipe.name}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-2 text-xs leading-relaxed text-faint">
-            Dimmed recipes need herbs (emberroot, moonflower…) that are in the recipe book but don't have a source in the game yet.
-          </p>
-        </section>
+        {variant === "page" && (
+          <section aria-labelledby="dex-h">
+            <h4 id="dex-h" className="label mb-2 flex justify-between">
+              Potiondex
+              <span className="text-faint">
+                {brewed.size} / {recipes.length} brewed
+              </span>
+            </h4>
+            <ul className="flex flex-wrap gap-1">
+              {recipes.map((recipe) => {
+                const reachable = isReachable(recipe);
+                const done = brewed.has(recipe.name);
+                return (
+                  <li
+                    key={recipe.name}
+                    className={`border px-1.5 py-0.5 text-[0.65rem] ${
+                      done ? "border-signal text-signal" : reachable ? "border-line/30 text-fg" : "border-line/10 text-faint"
+                    }`}
+                    title={reachable ? "Brewable with ingredients the game already produces" : "Needs herbs the game doesn't produce yet"}
+                  >
+                    {recipe.name}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-2 text-xs leading-relaxed text-faint">
+              Dimmed recipes need herbs (emberroot, moonflower…) that are in the recipe book but don't have a source in the game yet.
+            </p>
+          </section>
+        )}
       </div>
     </div>
   );

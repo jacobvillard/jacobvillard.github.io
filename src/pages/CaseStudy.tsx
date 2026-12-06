@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getProject, projects } from "@/content/projects";
 import { caseStudies, type CaseSection } from "@/content/caseStudies";
@@ -7,17 +7,12 @@ import { Reveal } from "@/components/motion/Reveal";
 import { AStarLoader } from "@/components/loader/AStarLoader";
 import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
 import { showcases } from "@/content/showcases";
-import type { ShowcaseId } from "@/content/types";
+import { showcaseComponents } from "@/components/showcase/registry";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { own } from "@/lib/own";
 import NotFound from "./NotFound";
 
 /** Interactive showcases, one chunk each: only the case study that shows one downloads it. */
-const showcaseComponents: Record<ShowcaseId, ReturnType<typeof lazy>> = {
-  astar: lazy(() => import("@/components/showcase/AstarShowcase")),
-  inventory: lazy(() => import("@/features/inventory/InventoryDemo")),
-  potion: lazy(() => import("@/features/potion/PotionShowcase")),
-};
 
 const NO_SECTIONS: CaseSection[] = [];
 

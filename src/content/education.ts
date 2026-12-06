@@ -81,6 +81,14 @@ export const credentials: Credential[] = [
     href: "https://academy.claude.com/verify/8aa88de75e607664438db3d1944c059b",
     status: "completed",
   },
+  // Title and issue date checked against freeCodeCamp's public certificate API.
+  {
+    title: "Foundational C# with Microsoft",
+    issuer: "freeCodeCamp · Microsoft",
+    year: "2026",
+    href: "https://www.freecodecamp.org/certification/jacobvillard/foundational-c-sharp-with-microsoft",
+    status: "completed",
+  },
   { title: "Probability and probability distributions", issuer: "", year: "", status: "planned" },
   { title: "Statistics", issuer: "", year: "", status: "planned" },
   { title: "GitHub Skills", issuer: "GitHub", year: "", status: "planned" },

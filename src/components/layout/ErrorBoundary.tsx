@@ -9,7 +9,8 @@ interface State {
  * Last line of defence for render errors and failed lazy chunks: shows a
  * recoverable message with direct links instead of a blank page.
  */
-export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+/** `fallback` replaces the full-page message, for boundaries around one widget. */
+export class ErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, State> {
   state: State = { failed: false };
 
   static getDerivedStateFromError(): State {
@@ -22,6 +23,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
     return (
       <section role="alert" className="container grid min-h-[70vh] content-center gap-6 pt-[var(--header-h)]">
         <p className="label text-danger">Something went wrong</p>

@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Media } from "@/components/media/Media";
 import { mediaThumbnail } from "@/components/media/thumbnail";
 import { useTilt } from "@/hooks/useTilt";
+import { CardShowcase } from "@/components/showcase/CardShowcase";
 
 const statusLabel: Record<NonNullable<Project["status"]>, string> = {
   released: "Released",
@@ -18,11 +19,18 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
   const tilt = useTilt(2.5);
   const flip = index % 2 === 1;
   return (
-    <article className="group grid items-center gap-8 border-t py-12 hairline md:grid-cols-12 md:gap-12 md:py-16">
+    <article
+      className={`group grid gap-8 border-t py-12 hairline md:grid-cols-12 md:gap-12 md:py-16 ${project.showcase ? "items-start" : "items-center"}`}
+    >
       <Reveal variant="scale" className={`md:col-span-7 ${flip ? "md:order-2" : ""}`}>
-        <div className="tilt" {...tilt}>
-          <Media media={project.media} className="border hairline" priority={index === 0} />
-        </div>
+        {project.showcase ? (
+          // Playable in place; no tilt, so dragging and drawing stay precise.
+          <CardShowcase project={project} id={project.showcase} />
+        ) : (
+          <div className="tilt" {...tilt}>
+            <Media media={project.media} className="border hairline" priority={index === 0} />
+          </div>
+        )}
       </Reveal>
 
       <div className={`md:col-span-5 ${flip ? "md:order-1" : ""}`}>
