@@ -1,0 +1,931 @@
+{
+  "slug": "fygp-ui-and-systems",
+  "title": "FYGP: UI and Systems",
+  "date": "2024-09-24",
+  "source": "https://jacobvillard.wordpress.com/2024/09/24/an-inventory-system/",
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "introduction",
+      "content": [
+        {
+          "t": "text",
+          "v": "Introduction"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In this blog post I will discuss my implementation of various user interfaces and the systems that support it."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#introduction",
+            "c": [
+              {
+                "t": "text",
+                "v": "Introduction"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#inventory-wheel",
+            "c": [
+              {
+                "t": "text",
+                "v": "Inventory Wheel"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#skill-tree",
+            "c": [
+              {
+                "t": "text",
+                "v": "Skill Tree"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#watch-system",
+            "c": [
+              {
+                "t": "text",
+                "v": "Watch System"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#main-menu",
+            "c": [
+              {
+                "t": "text",
+                "v": "Main Menu"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#references",
+            "c": [
+              {
+                "t": "text",
+                "v": "References"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#history-of-the-weapon-wheel",
+            "c": [
+              {
+                "t": "text",
+                "v": "History of the weapon wheel"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#implementation",
+            "c": [
+              {
+                "t": "text",
+                "v": "Implementation"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#inventory-system",
+            "c": [
+              {
+                "t": "text",
+                "v": "Inventory System"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#inventory-conclusion",
+            "c": [
+              {
+                "t": "text",
+                "v": "Inventory Conclusion"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#original-concepting",
+            "c": [
+              {
+                "t": "text",
+                "v": "Original Concepting"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-ui-and-systems#watch-mini-and-fullscreen",
+            "c": [
+              {
+                "t": "text",
+                "v": "Watch Mini and Fullscreen"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "inventory-wheel",
+      "content": [
+        {
+          "t": "text",
+          "v": "Inventory Wheel"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For the inventory it was suggested that an inventory wheel similar to GTA V would be best fit for our game, I agreed due to the finite items/types of items we would be adding. to the game. This is the main advantage o"
+        },
+        {
+          "t": "link",
+          "href": "https://www.doomworld.com/forum/topic/131035-what-is-your-opinion-on-weapon-wheels-in-video-games/",
+          "c": [
+            {
+              "t": "text",
+              "v": "f "
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "adding a weapon wheel is the implementation is easier, it could also be more accessible as it requires fewer button presses to select something than say just having every item be keybinded 1 through 8. This will also allow me to communicate if they have the available item in their inventory. It may also be faster to select than traditional weapons(TV Tropes, n.d.)."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "history-of-the-weapon-wheel",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "History of the weapon wheel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "From my research I have found Secret of Mana 1993 was the first game to introduce this system allowing you to select weapons, items and spells."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/image-5.webp",
+      "alt": "",
+      "width": 256,
+      "height": 223,
+      "caption": [
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Capture of Secret of Mana(White, 2012)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "This system of radial menu for weapons was then popularised by Saints Row and Ratchet and Clank 2003 and has continued to see usage in game design to the current day. We opted for this system as we believed it would be suitable for our limited implementation of weapon and items."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/0e4bbe844426dd014ad3a4f73edcaa9e13ab7efc.webp",
+      "alt": "",
+      "width": 781,
+      "height": 781,
+      "caption": [
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Weapon wheel from GTA V"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "implementation",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Implementation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For my implementation I wanted to be able to scale the number of buttons as procedural generation of the wheel could provide an advantage if we decided to change the number of items, or the size of the weapon wheel on the screen."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The way it would work is:"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "LOOP FOR 0 to NumberOfSegments THEN"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": " calculate angle"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": " apply rotation and position from Prefab"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "END LOOP"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "(Unity Tips and Tricks, 2013)"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Whilst fairly simplified this is the method I used to attempt to implement the system."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Attempt One"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/image1.webp",
+      "alt": "",
+      "width": 602,
+      "height": 448
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Attempt Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/image2.webp",
+      "alt": "",
+      "width": 459,
+      "height": 432
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Attempt Three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/image3.webp",
+      "alt": "",
+      "width": 502,
+      "height": 395
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Attempt Four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/imageww.webp",
+      "alt": "",
+      "width": 616,
+      "height": 502
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I have built the wheel, I also looked at perhaps procedurally generating a button mesh for depending on the required arc but I decided it would be easier to just edit the prefab depending on how many segments the game would actually, for now I decided 8 would be a fair amount. This was of course to save time as I found circle maths challenging."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Final Customisations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "After the hard work I successfully implementing picking up items, and then using the wheel to select items in your inventory, I added icons to the wheel to make it clearer also. The icons are of similar style with simplistic contrasting colour to make them clear and they also grey out when an item is not in your invenytory, this was both preference of style and avdice given by Rogers(2010 p. 175). The icons may be replaced at a later date."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/image-4.webp",
+      "alt": "",
+      "width": 665,
+      "height": 514
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "inventory-system",
+      "content": [
+        {
+          "t": "text",
+          "v": "Inventory System"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "How does the system behind it all work? The answer is of course by using the singleton pattern I am inclined to use. There is an inventory manager which is the controller for the player inventory as well as updating the weapon wheel icons colour. The items are scriptable objects, when a button is pressed the linked object is called to be added to the inventory via the Inventory manager and inputting the data of the object into the function. The system is very robust and I encountered no issues with its implementation or the edge cases such as preventing the player picking up more than one of the same item type(Alien power cells or batteries). The current system employs the layering techniques Schell(2008) describes where the inventory button is assigned wheel button is ‘Tab’ however I do not believe we met the balance between simplicity and complexity they described."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "inventory-conclusion",
+      "content": [
+        {
+          "t": "text",
+          "v": "Inventory Conclusion"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Upon final implementation of the weapons wheel, I have more come to realise it is unsuitable for the project. Whilst the implementation was well done I believe the wheel itself is limiting and would require a second inventory screen to work with our planned implementation. It is therefore I would recommend and prefer even that the project change the inventory system to a grid inventory similar to that of 7 days to die and Minecraft improving item and resources management. One upside is that currently the wheel key binds are locked based on the wheel whereas a hot bar implementation would give more customisation to the player. Additionally, it would give us as developers more freedom for controlling stacking, crafting, weapons attachment and much more. We could implement tool tips giving info about each item. Furthermore, it would allow the player to have the limited ammo management that Roges(2010) describes as being associated with survival/horror inventories. Whilst I am very happy with how well the inventory wheel works, I think the project would greatly benefit from the proposed changes."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "skill-tree",
+      "content": [
+        {
+          "t": "text",
+          "v": "Skill Tree"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The skill tree was a suggested implementation to solve a core problem with our game that was pointed out by Connor. Originally, there was no gain to killing enemies however the skill tree has brought purpose to that. Now when you can kill an enemy it grants you XP enough XP will grant you a skill point which can be spent on the skill tree. According to Rogers(2010) this is an elegant feedback loop between player and world and follows Freud’s pleasure principle. The player does an action (melee, shooting), sees the immediate result(enemy is killed by attack), which grants a reward (XP and skill points)."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/09/skilltreeproposal-1.docx",
+      "label": "Original Skill Tree Proposal Document By Me"
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/09/skilltreeproposal-2.docx",
+      "label": "Document with group proposed changes"
+    },
+    {
+      "type": "youtube",
+      "id": "zf5znO_eeCs",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Skill tree showcase"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I implemented the above solutions, excluding some elements which either required a lot of work or completely new implementation. The ones I implemented either directly dealt with the player controller or the scriptable objects of the items themself. One thing was that was immediately clear was the group suggested values were way too high, the max sprint speed made me feel like sonic. So I ended up going with my original values where testing deemed it better. One issue with testing was that the scriptable objects are edited directly and not reset so testing them was actually changing the values due to this the damage buffs from the skill tree have not received the same amount of testing as other elements of the skill tree. The user interface itself its essentially just a wireframe but it does include tool tips explaining what each skill unlocks and in addition to that I also added a navigation bar at the top that switched between inventory and skill tree. The purpose is that essentially these interfaces are linked together and will be part of the same menu system. The biggest improvement would be adding a better user interface and adding support for skills requiring more than one skill point. Currently I am satisfied with the system as each skill points becomes harder and harder to gain so we may not need an implementation requiring more than one skill points especially considering the fact that the skills are triple tiered."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "watch-system",
+      "content": [
+        {
+          "t": "text",
+          "v": "Watch System"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "original-concepting",
+      "content": [
+        {
+          "t": "text",
+          "v": "Original Concepting"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-ui-and-systems/fygphudconcept-1.webp",
+      "alt": "",
+      "width": 1280,
+      "height": 720,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Orignal Watch Concept Image"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/09/fygphudconcept-1.pptx",
+      "label": "FYGPhudconcept Powerpoint"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The purpose of the watch system was a diegeitic way to display objective, logs and player stats to the player. This would allow for increase immersion in-game, it would function similar to the mobiglass found in star citzen. It was meant to be found on the body of a dead alien but this has not been implemented in the final game versions. The design was absed of a valorant tracker UI design."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "watch-mini-and-fullscreen",
+      "content": [
+        {
+          "t": "text",
+          "v": "Watch Mini and Fullscreen"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "WVSvBQma75Y",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Watch Showcase"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The above showcases the watch system we implemented, there we are a lot of changes a long the way. Firstly there is two watches the mini on the arm and the fullscreened version. The mini contains a compass direciton to help with easier navigation as was suggested by Connor and two other testers in the internal testing session, as well as radials that show the players health and other stats."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The fullcreen watch also saw changes from the orignal concept a more streamlined version wuth the two most impottant elements. As a part of the objectives system I also developed the notifcation system when a new objective is started which is meant to be a satsifying piece of UI for the users similar to the feeling players get from achievement hunting."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For improvement the system could use with longer logs, more logs around the map and new logs appearing on top raher than the bottowm as well as a system for showing read/unread logs. The bullet radial is also not ideal for communcating ammo so it is likely will change how this is displayed to the user. Overall the watch implementation well and I am happy with how it is come out and our multiple iterations of it has led to an ouput I am happy with."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "main-menu",
+      "content": [
+        {
+          "t": "text",
+          "v": "Main Menu"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I added visuals to the main menu to help improve, my inspiration was the original forest."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "fzsJxNC3ALI",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Main Menu Showcase"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "KpZiToBPI8M",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Main menu background video"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The recording of the background was done in editor by hand which has some issues with noticeable user input featured in the video. I would like to create a better recording system, perhaps as a part of the dev tools I implemented for better envrionment capture. In additon to the main menu I created the ;oading screen with tool tips. The issue with this was the game was loaded too quickly so I added an artifical delay to give players time time to read the tool tips."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For improvement I have a strong desire to revisit to make something cleaner, and more originalin termso design. I would also like to add transparency to the loading bar at the bottom as well as update some outdated tool tips. Overall though I believe I improved the visual aesthtics of the main menu to acceptable level for the prototype of our game."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "references",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "References"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Schell, J. (2008). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "The art of game design: A book of lenses"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Morgan Kaufmann. Retrieved from "
+        },
+        {
+          "t": "link",
+          "href": "https://www.inventoridigiochi.it/wp-content/uploads/2020/07/art-of-game-design.pdf",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://www.inventoridigiochi.it/wp-content/uploads/2020/07/art-of-game-design.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "TV Tropes. (n.d.). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Ring menu"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". TV Tropes. "
+        },
+        {
+          "t": "link",
+          "href": "https://tvtropes.org/pmwiki/pmwiki.php/Main/RingMenu",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://tvtropes.org/pmwiki/pmwiki.php/Main/RingMenu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Rogers, S. (2010). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Level up! The guide to great video game design"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " (1st ed.). University of Athens eClass. "
+        },
+        {
+          "t": "link",
+          "href": "https://eclass.uoa.gr/modules/document/file.php/DI413/%CE%94%CE%B9%CE%AC%CF%86%CE%BF%CF%81%CE%B1/Rogers_LevelUp_2010videogame-design.pdf",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://eclass.uoa.gr/modules/document/file.php/DI413/%CE%94%CE%B9%CE%AC%CF%86%CE%BF%CF%81%CE%B1/Rogers_LevelUp_2010videogame-design.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Unity Tips and Tricks. (2013, August 28). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Procedural meshes: Circles"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Unity Tips and Tricks. "
+        },
+        {
+          "t": "link",
+          "href": "https://unitytipsandtricks.blogspot.com/2013/08/procedural-meshes-circles.html",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://unitytipsandtricks.blogspot.com/2013/08/procedural-meshes-circles.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "link",
+          "href": "https://iheartyuna.wordpress.com/author/iheartyuna/",
+          "c": [
+            {
+              "t": "text",
+              "v": "White"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ", N. (2012, February 22). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Ring of fire: How Secret of Mana perfected the action RPG"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". WordPress. "
+        },
+        {
+          "t": "link",
+          "href": "https://iheartyuna.wordpress.com/2012/02/22/ring-of-fire-how-secret-of-mana-perfected-the-action-rpg/",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://iheartyuna.wordpress.com/2012/02/22/ring-of-fire-how-secret-of-mana-perfected-the-action-rpg/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

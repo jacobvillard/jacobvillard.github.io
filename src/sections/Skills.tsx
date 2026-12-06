@@ -1,18 +1,25 @@
 import { Link } from "react-router-dom";
 import { skills } from "@/content/skills";
-import { projects } from "@/content/projects";
+import { resolveEvidence, type EvidenceLink } from "@/content/evidence";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeader } from "@/components/layout/SectionHeader";
+import { GitHubStats } from "@/components/stats/GitHubStats";
 
-/** Resolves a skill's evidence to a route + readable label. */
-function evidenceLink(evidence?: string): { to: string; label: string } | null {
-  if (!evidence) return null;
-  if (evidence.startsWith("/")) {
-    const label = evidence.includes("lab") ? "Pathfinding lab" : evidence.includes("portfolio-v4") ? "This site" : evidence;
-    return { to: evidence, label };
+const evidenceClass = "font-mono text-[0.7rem] text-faint transition-colors duration-fast hover:text-signal";
+
+function EvidenceAnchor({ link }: { link: EvidenceLink }) {
+  if (link.kind === "external") {
+    return (
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className={evidenceClass}>
+        {link.label} ↗
+      </a>
+    );
   }
-  const project = projects.find((p) => p.slug === evidence);
-  return project ? { to: `/work/${project.slug}`, label: project.title } : null;
+  return (
+    <Link to={link.to} className={evidenceClass}>
+      {link.label} →
+    </Link>
+  );
 }
 
 export function Skills() {
@@ -34,14 +41,16 @@ export function Skills() {
               </h3>
               <ul className="divide-y divide-line/10">
                 {group.items.map((item) => {
-                  const ev = evidenceLink(item.evidence);
+                  const links = resolveEvidence(item.evidence);
                   return (
                     <li key={item.name} className="flex items-baseline justify-between gap-4 py-2.5">
-                      <span className="text-fg">{item.name}</span>
-                      {ev && (
-                        <Link to={ev.to} className="shrink-0 truncate font-mono text-[0.7rem] text-faint transition-colors duration-fast hover:text-signal" title={`Evidence: ${ev.label}`}>
-                          {ev.label} →
-                        </Link>
+                      <span className="shrink-0 text-fg">{item.name}</span>
+                      {links.length > 0 && (
+                        <span className="flex flex-wrap justify-end gap-x-3 gap-y-0.5 text-right">
+                          {links.map((link) => (
+                            <EvidenceAnchor key={link.label} link={link} />
+                          ))}
+                        </span>
                       )}
                     </li>
                   );
@@ -50,6 +59,9 @@ export function Skills() {
             </Reveal>
           ))}
         </div>
+        <Reveal className="mt-10">
+          <GitHubStats />
+        </Reveal>
       </div>
     </section>
   );

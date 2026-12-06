@@ -11,26 +11,29 @@ type Filter = (typeof FILTERS)[number];
 
 function ArchiveItem({ item }: { item: ArchiveProject }) {
   return (
-    <article className="group flex flex-col">
+    <article id={item.id} className="group flex scroll-mt-[calc(var(--header-h)+2rem)] flex-col">
       {item.media && <Media media={item.media} className="border hairline" />}
       <div className="mt-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-lg">{item.title}</h2>
-        <span className="label shrink-0">{item.category}{item.year ? ` · ${item.year}` : ""}</span>
+        <h2 className="text-xl">{item.title}</h2>
+        <span className="label shrink-0">
+          {item.category}
+          {item.year ? ` · ${item.year}` : ""}
+        </span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 font-mono text-[0.75rem]">
+      <p className="mt-2 leading-relaxed text-muted">{item.description}</p>
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
         {item.note && (
-          <Link to={item.note} className="link">
+          <Link to={item.note} className="btn h-9 px-3 text-[0.75rem]">
             Write-up →
           </Link>
         )}
         {item.links.map((l) =>
           l.href.startsWith("/") ? (
-            <a key={l.href} href={l.href} className="link" target="_blank" rel="noopener">
+            <a key={l.href} href={l.href} className="btn h-9 px-3 text-[0.75rem]" target="_blank" rel="noopener">
               {l.label} ↗
             </a>
           ) : (
-            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn h-9 px-3 text-[0.75rem]">
               {l.label} ↗
             </a>
           ),
@@ -48,9 +51,13 @@ export default function Archive() {
 
   return (
     <section className="container pb-24 pt-[calc(var(--header-h)+3rem)] md:pt-[calc(var(--header-h)+5rem)]">
-      <Link to="/#work" className="label hover:text-fg">← Selected work</Link>
+      <Link to="/#work" className="label hover:text-fg">
+        ← Selected work
+      </Link>
       <h1 className="mt-8 text-display-xl">
-        <Reveal as="span" variant="mask" className="block">Archive</Reveal>
+        <Reveal as="span" variant="mask" className="block">
+          Archive
+        </Reveal>
       </h1>
       <Reveal as="p" index={1} className="mt-5 max-w-[52ch] text-lg text-muted">
         Prototypes, tools, coursework and earlier projects, kept here because they show how I got to the work on the homepage.

@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { projects } from "@/content/projects";
+import { archive, projects } from "@/content/projects";
 import type { Project } from "@/content/types";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 import { Media } from "@/components/media/Media";
+import { mediaThumbnail } from "@/components/media/thumbnail";
 import { useTilt } from "@/hooks/useTilt";
 
 const statusLabel: Record<NonNullable<Project["status"]>, string> = {
@@ -49,28 +50,95 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         </Reveal>
         <Reveal as="ul" index={4} className="mt-5 space-y-2 text-[0.93rem] leading-relaxed text-muted">
           {project.highlights.slice(0, 3).map((h) => (
-            <li key={h} className="relative pl-5 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-2.5 before:bg-faint">
+            <li
+              key={h}
+              className="relative pl-5 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-2.5 before:bg-faint"
+            >
               {h}
             </li>
           ))}
         </Reveal>
         <Reveal index={5} className="mt-6 flex flex-wrap gap-1.5">
           {project.stack.map((s) => (
-            <span key={s} className="chip">{s}</span>
+            <span key={s} className="chip">
+              {s}
+            </span>
           ))}
         </Reveal>
         <Reveal index={6} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link to={`/work/${project.slug}`} className="btn btn-primary">
-            Read the case study <span className="arrow" aria-hidden>→</span>
+            Read the case study{" "}
+            <span className="arrow" aria-hidden>
+              →
+            </span>
           </Link>
-          {project.links.slice(0, 2).map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link font-mono text-[0.78rem]">
-              {l.label} ↗
-            </a>
-          ))}
+          {project.links.map((l) =>
+            l.href.startsWith("/") ? (
+              <Link key={l.href} to={l.href} className="link font-mono text-[0.78rem]">
+                {l.label} →
+              </Link>
+            ) : (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link font-mono text-[0.78rem]">
+                {l.label} ↗
+              </a>
+            ),
+          )}
         </Reveal>
       </div>
     </article>
+  );
+}
+
+/** Archive entries previewed on the homepage, chosen for range: networking, gameplay, tools and design. */
+const PREVIEW_IDS = ["in4-coursework", "fps-demo", "editor-utils", "rts", "poly-racer", "accessibility-dissertation"];
+
+function MoreWork() {
+  const preview = PREVIEW_IDS.map((id) => archive.find((item) => item.id === id)).filter((item) => item !== undefined);
+  return (
+    <div className="mt-20">
+      <Reveal className="flex flex-wrap items-end justify-between gap-6 border-b pb-6 hairline">
+        <div>
+          <p className="label">More work</p>
+          <h3 className="mt-3 text-display-md">Prototypes, tools and earlier projects.</h3>
+        </div>
+        <Link to="/work/archive" className="btn">
+          Browse all {archive.length} projects{" "}
+          <span className="arrow" aria-hidden>
+            →
+          </span>
+        </Link>
+      </Reveal>
+      <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {preview.map((item, i) => {
+          const thumb = mediaThumbnail(item.media);
+          return (
+            <Reveal as="li" key={item.id} index={i % 3}>
+              <Link to={`/work/archive#${item.id}`} className="group block">
+                <div className="aspect-video overflow-hidden border bg-surface hairline">
+                  {thumb && (
+                    <img
+                      src={thumb}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover opacity-80 transition-[transform,opacity] duration-slow ease-out group-hover:scale-[1.03] group-hover:opacity-100"
+                    />
+                  )}
+                </div>
+                <div className="mt-4 flex items-baseline justify-between gap-3">
+                  <p className="text-lg text-fg transition-colors duration-fast group-hover:text-signal">{item.title}</p>
+                  <span className="label shrink-0">
+                    {item.category}
+                    {item.year ? ` · ${item.year}` : ""}
+                  </span>
+                </div>
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{item.description}</p>
+              </Link>
+            </Reveal>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -88,11 +156,7 @@ export function Work() {
           <ProjectRow key={p.slug} project={p} index={i} />
         ))}
       </div>
-      <Reveal className="mt-10 flex justify-end">
-        <Link to="/work/archive" className="link font-mono text-[0.8rem]">
-          More work: prototypes, tools and older projects →
-        </Link>
-      </Reveal>
+      <MoreWork />
     </section>
   );
 }

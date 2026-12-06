@@ -7,6 +7,8 @@ interface MediaProps {
   className?: string;
   /** Eager-load images above the fold. */
   priority?: boolean;
+  /** Load the YouTube player immediately (used after an explicit "watch" click). */
+  startPlaying?: boolean;
 }
 
 /**
@@ -14,8 +16,8 @@ interface MediaProps {
  * loaded until the visitor presses play, which saves ~1MB of player JS per
  * embed and keeps the homepage fast.
  */
-export function Media({ media, className = "", priority = false }: MediaProps) {
-  const [playing, setPlaying] = useState(false);
+export function Media({ media, className = "", priority = false, startPlaying = false }: MediaProps) {
+  const [playing, setPlaying] = useState(startPlaying);
   const frame = `relative aspect-video w-full overflow-hidden bg-surface ${className}`;
 
   if (media.type === "diagram") {
@@ -45,7 +47,8 @@ export function Media({ media, className = "", priority = false }: MediaProps) {
     return (
       <div className={frame}>
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${media.src}?autoplay=1&rel=0`}
+          // vq=hd1080 asks for 1080p. YouTube treats it as a hint, not a guarantee: the player still adapts to bandwidth.
+          src={`https://www.youtube-nocookie.com/embed/${media.src}?autoplay=1&rel=0&vq=hd1080`}
           title={media.alt}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -76,7 +79,7 @@ export function Media({ media, className = "", priority = false }: MediaProps) {
         <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden>
           <path d="M0 0l8 5-8 5z" fill="currentColor" />
         </svg>
-        Play footage
+        {media.playLabel ?? "Play footage"}
       </button>
     </div>
   );

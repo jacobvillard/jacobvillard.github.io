@@ -1,8 +1,9 @@
 import type { SkillGroup } from "./types";
 
 /**
- * Skills grouped by discipline. `evidence` links a skill to the project that
- * demonstrates it (project slug → /work/:slug, or an internal route).
+ * Skills grouped by discipline. `evidence` links a skill to where it is
+ * demonstrated: project slugs, internal routes or https URLs (see Evidence in
+ * types.ts). Python and PyCharm deliberately have none: there is no public repo yet.
  * No proficiency bars or percentages, by design.
  */
 export const skills: SkillGroup[] = [
@@ -41,31 +42,32 @@ export const skills: SkillGroup[] = [
   {
     name: "Quality assurance",
     items: [
-      { name: "Functional testing" },
-      { name: "Regression testing" },
-      { name: "Jira" },
-      { name: "TestRail" },
-      { name: "Postman" },
+      { name: "Functional testing", evidence: { href: "/#role-light-wonder", label: "Light & Wonder" } },
+      { name: "Regression testing", evidence: { href: "/#role-light-wonder", label: "Light & Wonder" } },
+      { name: "Jira", evidence: { href: "/#role-light-wonder", label: "Light & Wonder" } },
+      { name: "TestRail", evidence: { href: "/#role-light-wonder", label: "Light & Wonder" } },
+      { name: "Postman", evidence: { href: "/#role-light-wonder", label: "Light & Wonder" } },
     ],
   },
   {
     name: "Tools & workflow",
     items: [
-      { name: "Git / GitHub" },
+      { name: "Git / GitHub", evidence: { href: "https://github.com/jacobvillard", label: "GitHub" } },
       { name: "Plastic SCM", evidence: "fallen-vestige" },
-      { name: "Rider" },
-      { name: "Visual Studio" },
+      { name: "YouTrack", evidence: "fallen-vestige" },
+      { name: "Rider", evidence: ["hierarchical-astar", "fallen-vestige", "gobsmacked", "potion-shop"] },
+      { name: "Visual Studio", evidence: "tetris-inventory" },
       { name: "PyCharm" },
-      { name: "Agile / Scrum", evidence: "gobsmacked" },
-      { name: "Code review" },
+      { name: "Agile / Scrum", evidence: ["fallen-vestige", "gobsmacked"] },
+      { name: "Code review", evidence: { href: "/#role-cghero", label: "CGHero" } },
     ],
   },
   {
     name: "AI-assisted development",
     items: [
-      { name: "Claude Code", evidence: "/notes/portfolio-v4" },
-      { name: "OpenAI Codex", evidence: "/notes/portfolio-v4" },
-      { name: "GitHub Copilot" },
+      { name: "Claude Code", evidence: ["/notes/portfolio-v4", "potion-shop"] },
+      { name: "OpenAI Codex", evidence: ["/notes/portfolio-v4", "potion-shop"] },
+      { name: "GitHub Copilot", evidence: ["gobsmacked", "potion-shop"] },
     ],
   },
 ];

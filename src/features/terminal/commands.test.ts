@@ -23,8 +23,7 @@ const ctx = (overrides: Partial<CommandContext> = {}): CommandContext => ({
 });
 
 const text = (r: CommandResult) => r.lines.map((l) => l.map((s) => s.text).join("")).join("\n");
-const jsonResponse = (body: unknown, status = 200) =>
-  ({ ok: status < 400, status, json: async () => body }) as Response;
+const jsonResponse = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body }) as Response;
 
 describe("parseInput", () => {
   it("trims, collapses whitespace and lower-cases only the command name", () => {
@@ -85,9 +84,11 @@ describe("executeCommand", () => {
   });
 
   it("commits formats GitHub responses", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse([{ sha: "abcdef123456", commit: { message: "Add lattice\n\nbody", author: { date: new Date(0).toISOString() } } }]),
-    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse([{ sha: "abcdef123456", commit: { message: "Add lattice\n\nbody", author: { date: new Date(0).toISOString() } } }]),
+      );
     const out = text(await executeCommand("commits", ctx({ fetch: fetchMock })));
     expect(out).toContain("abcdef1");
     expect(out).toContain("Add lattice");
@@ -103,7 +104,10 @@ describe("executeCommand", () => {
 
   it("times out slow requests", async () => {
     vi.useFakeTimers();
-    const hanging = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))));
+    const hanging = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))),
+    );
     const pending = executeCommand("joke", ctx({ fetch: hanging as unknown as typeof fetch }));
     await vi.advanceTimersByTimeAsync(8000);
     expect(text(await pending)).toContain("Timed out");
@@ -146,5 +150,14 @@ describe("helpers", () => {
       const r = await executeCommand(`theme ${key}`, ctx());
       expect(r.action).toBeUndefined();
     }
+  });
+});
+
+describe("stats", () => {
+  it("prints the YouTrack and GitHub snapshot with its date", async () => {
+    const out = text(await executeCommand("stats", ctx()));
+    expect(out).toMatch(/\d+ logged, \d+ resolved over \d+ sprints/);
+    expect(out).toContain("public");
+    expect(out).toMatch(/snapshot from \d{1,2} \w{3} \d{4}/);
   });
 });

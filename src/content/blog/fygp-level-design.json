@@ -1,0 +1,1648 @@
+{
+  "slug": "fygp-level-design",
+  "title": "FYGP: Level Design",
+  "date": "2024-11-16",
+  "source": "https://jacobvillard.wordpress.com/2024/11/16/level-design/",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The implementation of level design was mainly implemented by me and Adam, considering the nature of our game the level design is one of the biggest and most time-consuming elements of our game as it directly influences how the player experiences the game more so with our large explorable map. In this post I will describe and reflect on my contribution of the map as a whole and the assets I created to support it."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#concepting-and-evolution-of-the-map",
+            "c": [
+              {
+                "t": "text",
+                "v": "Concepting and Evolution of the Map"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#concepting-and-evolution-of-the-cave",
+            "c": [
+              {
+                "t": "text",
+                "v": "Concepting and Evolution of the Cave"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#concepting-and-evolution-of-the-spaceship",
+            "c": [
+              {
+                "t": "text",
+                "v": "Concepting and Evolution of the Spaceship"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#asset-creation",
+            "c": [
+              {
+                "t": "text",
+                "v": "Asset Creation"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#block-outs",
+            "c": [
+              {
+                "t": "text",
+                "v": "Block Outs"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#conclusion",
+            "c": [
+              {
+                "t": "text",
+                "v": "Conclusion"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#references",
+            "c": [
+              {
+                "t": "text",
+                "v": "References"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#trees",
+            "c": [
+              {
+                "t": "text",
+                "v": "Trees"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#branches",
+            "c": [
+              {
+                "t": "text",
+                "v": "Branches"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#bushes",
+            "c": [
+              {
+                "t": "text",
+                "v": "Bushes"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#fern-and-leaves",
+            "c": [
+              {
+                "t": "text",
+                "v": "Fern and leaves"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#rocks",
+            "c": [
+              {
+                "t": "text",
+                "v": "Rocks"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#tents",
+            "c": [
+              {
+                "t": "text",
+                "v": "Tents"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#weapons-case",
+            "c": [
+              {
+                "t": "text",
+                "v": "Weapons Case"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#radio-tower",
+            "c": [
+              {
+                "t": "text",
+                "v": "Radio Tower"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-level-design#enemy-camp-assets",
+            "c": [
+              {
+                "t": "text",
+                "v": "Enemy camp assets"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "concepting-and-evolution-of-the-map",
+      "content": [
+        {
+          "t": "text",
+          "v": "Concepting and Evolution of the Map"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-11.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 1050,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Original group concepting of the map 17/09/24"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-12.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 990,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Updated where I added more POIs on the 19/09/24 including boat wreck, helicopter wreck and a camp site. These concepts set a clear roadmap for the entire project and helped with the development of the level, it was great starting point to reference back to as the design of the level evolved over time from feedback and linking back to theory."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "On this day, I added a discussed feature, day and night cycle, and I experimented in a lot of ways of setting this up. After a lot of testing I decided on a simple system with two light sources with different settings and rotational lerps. I then had to multiply this by respective variable too, so that day could be longer than night as this was something we wanted to add. Whilst I had only estimated 45 minutes for this task, it took me about 2 hours which was a lot longer than I had anticipated, this was mainly due to changing the system from one light to two. It now only uses one light source that rotates 360 degrees."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-24.webp",
+      "alt": "",
+      "width": 958,
+      "height": 532,
+      "caption": [
+        {
+          "t": "text",
+          "v": "A screenshot of the snow island 19/09/24"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Then I attempted to protype the snow biome, the way that I achieved this was by creating a terrain, setting it to about 2km in width based upon some time calculations working out how long it would take to traverse. Next, I imported our original map concept as a translucent PNG, I then scaled it up to about the size of the the terrain and placed it just above the terrain. I then traced over the terrain around the snow area setting it higher until it was raised above the image. After this, I added the ocean object at a height above the bottom terrain but below the snow biome and then went and added texture to the terrain including, dirt rock, and snow sourced online from "
+        },
+        {
+          "t": "link",
+          "href": "https://3dtextures.me/(edited)",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://3dtextures.me"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Shown below are the results."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "L-EGoircDxk",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I was very happy with how the prototype of the snow biome looks in-engine already. I would say HDRP has improved the quality of the game a lot making it very photogenic. In my opinion, the addition of stars during the night could improve the quality of the night, a moon could also be a good source of light for the scene."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-43.webp",
+      "alt": "",
+      "width": 1133,
+      "height": 535,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow island development 22/09/24. One of the first issues I encountered was terrain textures being pixelated, this was solved by increasing the resolution in the terrain settings however this also increased file sizes a minor drawback of improving the resolution."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-45.webp",
+      "alt": "",
+      "width": 949,
+      "height": 520,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Attempted implementation of night inspired by sons of the forest 23/09/24. The general consensus was having night be dark, this effect was achieved by having no directional light and a small light above the player so the player can see a couple of metres ahead. This design choice was to encourage the player to use the flashlight they are given at the start of the game and makes navigating the map at night difficult. The implementaiton of night was intended to improve player immersion in the game and of course create a sense of danger during the night, the idea being to slow down or limits a player’s exploration in favour of other mechanics."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "D1K6bquMCYE",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Adam painting the outline of the terrain from my image under my watchful eye 27/09/24"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-49.webp",
+      "alt": "",
+      "width": 812,
+      "height": 357,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Creation of the beach by me 28/09/24. The process allowed me to get to grips with blending textures and terrain height using different brushes."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-20.webp",
+      "alt": "",
+      "width": 1280,
+      "height": 720,
+      "caption": [
+        {
+          "t": "text",
+          "v": "A graphical interpretation I created for the original pitch. It showcases our intended pois as well as our main mechanic in which the player gathers power cells from alien comm stations around the map to gain further access to the spaceship at the centre of the map."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-21.webp",
+      "alt": "",
+      "width": 887,
+      "height": 291,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Key for said image"
+        }
+      ]
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "/images/blog/fygp-level-design/image-52.webp",
+          "alt": "",
+          "width": 1122,
+          "height": 566
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image-55.webp",
+          "alt": "",
+          "width": 1119,
+          "height": 542
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image-53.webp",
+          "alt": "",
+          "width": 1400,
+          "height": 649
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Development of stream and grass for the forest biome 11/10/24. The development of the stream took a while as I spent a while sculpting the embankments, it was created for two reasons to add to the environment and to provide a natural path to follow towards the centre of the map. The implementation of the stream itself was difficult due to using the water surface component, I started by blocking it out in pro-builder and then edited it in blender. Upon importing I discovered the water surface rotated the mesh by 90 degrees so I had to rotate the mesh in blender -90 apply transforms and then reimport the stream to get the right orientation. I then had to fiddle with the water surface component to get the water direction looking better but not perfect due to the way it snakes around. The final problem of the stream came in the way the player interacted with the stream, the river bed came up and down and applying a swim collider like the ocean had would not work due to the mesh having a mesh collider, I added the same mesh with a collider and lowered it for the player to stand on instead, I was fine with this behaviour as the stream was not a big body of water like a pool or ocean. This led to another issue of the player being able to crouch below the surface, this had was solved with a no-crouch collider that stopped the player crouching and un-crouching them when they enter the trigger however it required placing a lot of box colliders following the stream an inefficient process. Whilst the stream did add a lot to the environment it also required a lot of work to set up however now that I know the process, it would be easier to do next time and I would try and optimise some of the workflow around it such as the placement of colliders."
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "The grass was also an issue with implementing, in the above gallery you can see I used a lot of the unity terrain grass assets however these assets had a major impact on frame rate dropping it from 200 to under 20 in some areas. To increase performance I set a target framerate of 100 as it was still early in the project and I was certain we would definitely get some unoptimized asset throughout the project. I managed to achieve this by changing terrain settings, decreasing the resolution of details, less pixels for grass this had a drawback for placing grass due the way the chunks work. In addition, I lowered the render distance of grass and I removed high poly grass sticking with the grass that was low poly nothing over a couple hundred tris. This met my performance target whilst I did also look at alpha cards as a solution this was the limit of my implement fixes to improve framerate when looking at grass."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-30.webp",
+      "alt": "",
+      "width": 1045,
+      "height": 415,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Experimenting with tessellation and custom shaders for adding height to unity terrain by way of custom terrain material 20/10/24. The above screenshot showcases a unity terrain material on a unity terrain that has no heightmap, what we see here is tessellation on the terrain materials themself. After exploring the process the material had some limitations such as only allowing for 4 terrain materials."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-31.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 756,
+      "caption": [
+        {
+          "t": "text",
+          "v": "For the above reason I purchased this solution for the project as it allowed me to save a couple days creating a new shader, something I lack experience in. Whilst I would have liked to try and make the shader I felt my time was better used elsewhere. This definitely saved me a lot of time allowing me to contribute more hours to more meaningful areas of the project."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-23.webp",
+      "alt": "",
+      "width": 715,
+      "height": 489,
+      "caption": [
+        {
+          "t": "text",
+          "v": "A design plan I created and sent to Adam to avoid the player visiting a comm station before they should. The idea of using a ridge as a one-way system for the player 22/10/24. This ridge was implemented and worked exactly as intended forcing the player to navigate around the ridge."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-27.webp",
+      "alt": "",
+      "width": 848,
+      "height": 475,
+      "caption": [
+        {
+          "t": "text",
+          "v": "An ambush I created from the centre of the map around the ridge towards the beach comm station 2/11/24. I created the ambush as a map event to add some content due to the game feeling a lot like a walking sim. The implementation adds an event for a player navigating towards the beach comm stations and is a simple trigger collider that spawns prefabs at given locations."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-56.webp",
+      "alt": "",
+      "width": 660,
+      "height": 389,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Map as of 28/11/2024. Overall the map does meet what we set out originally within our first concepting of the map however in my opinion lacks a lot of content that might interest the player. It also lacks more and more content the further away from spawn you traverse including the land border at the volcano biome."
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": " Rogers(2010) discusses using level design to convey the game narratives due to player skipping cutscenes that may convey that information, our game conveys the story through logs found at various places so it is important that we convey our story through our level design and environmental storytelling, to that extent I believe we have only met it halfway. There is a failure to communicate the reasoning behind actions of the aliens in the world and perhaps even how our core game loop of the comm stations and power cells links back to the narrative, the spaceship also lacks the visuals and aesthetics to show it is out of operation whilst the crater shows that they may have crashed it is not communicated that the ship is not operational."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In my opinion, between the two type of levels alleys and islands Rogers(2010) describes, our game falls into the island level design as we allow the player to choose what they do and go anywhere and our level is actually an island in its current state. I think we would benefit by adding further guidance and making the game more linear in places such as when the player gets to the comm stations they are allowed to go to any of them. We could make it more linear by telling the player which ones to go for and then adding blockers to stop the player visiting other comm stations first, this would allow for a better delivery of narrative and a more controlled play through of the game. It would also solve the issue of the ak-63, currently its at the crashed Heli poi but there is no guarantee of when the player will find it, with linear objectives we can place it in the player’s path and even prevent the player from acquiring it until they are at the correct point in terms of objective. The placement of poi is intended to be strategic to give items when they are needed, to act as landmarks for the player and so there is always something on the player’s horizon so the map does not feel empty. Overall the collaboration of the map with Adam allowed to quicky create a cohesive map with biomes, borders, critical paths and points of interest which may improve imageability of our game as it closely aligns with Lynch’s(1960) views that the 5 qualities that are saved to our mental images from cities are paths, edges, districts, nodes, and Landmarks."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "concepting-and-evolution-of-the-cave",
+      "content": [
+        {
+          "t": "text",
+          "v": "Concepting and Evolution of the Cave"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-15.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 659
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-16.webp",
+      "alt": "",
+      "width": 824,
+      "height": 655
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The original concepting and critical path was laid out by adam however I was carried out the physical implementation of the cave level."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-57.webp",
+      "alt": "",
+      "width": 1389,
+      "height": 759,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Entrance to the cave in editor 28/11/2024."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For starters the cave uses volumes to create the effect of darkness an implementation which caused a lot of headache for us a developers however achieved a nice effect that received a lot of compliment. I am actually quite happy with how the design of the level came out and how well received it was, although in the first testing session some got stuck in the cave and one member of my group spent over 10 minutes navigating it, this likely had a lot to do with a player’s approach to the level as if you hug a wall it would be impossible to double back without passing the exit. The process of creating it involved:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Importing Brian’s model of the cave created from Adam’s block out."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Sculpting the terrain to give it a cave look"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Using Dan’s pebbles as decorative assets and creating the given blockages in the cave and at the entrance/exit – these allow for the blending of the cave volumes"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Creating the cave pool by similar process to that of the stream except using a swim collider."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Adding cave volumes that created darkness"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Adding an easter egg teleport that takes you to the original test level"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Adding triggers that spawn crawler enemies at various points"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Creating a ladder prefab from Brian’s ladder model ; This required a lot of work as it was only one step but it was too large so I had to offset every other one to avoid overlapping and clipping"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The linear level of the cave acts as a great introduction to some mechanics including the spawning and combat of enemies, an introduction to swimming and forcing the player to utilise crouching at the exit. Whilst the cave turned out great it may have been better to implement in a less convoluted way as the cave volumes caused issues such as the torch intensity, in retrospect other solutions such as teleporting the player somewhere else or loading a new scene likely would have been a better implementation in the long run whilst taking a little bit of work to set up initially."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "teJxByBhOj8",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "concepting-and-evolution-of-the-spaceship",
+      "content": [
+        {
+          "t": "text",
+          "v": "Concepting and Evolution of the Spaceship"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-46.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 998,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Original concepting of spaceship with Adam and input from the group 23/9/24"
+        }
+      ]
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "/images/blog/fygp-level-design/image-47.webp",
+          "alt": "",
+          "width": 833,
+          "height": 371,
+          "caption": "Initial block out of  hip"
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image24.webp",
+          "alt": "",
+          "width": 1400,
+          "height": 938,
+          "caption": "Development Image"
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image234.webp",
+          "alt": "",
+          "width": 1255,
+          "height": 997,
+          "caption": "Completed Back"
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image324.webp",
+          "alt": "",
+          "width": 682,
+          "height": 541,
+          "caption": "Completed front"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "Faw65E-iwpo",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Tour of the blocked out spaceship created in space engineers 23/09/24"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Originally I tried creating the block out in engine but I struggled to get an exterior shape for the ship, this led me to making it in space engineers. It took me a couple of hours to download and learn the controls again but I ended up with a fairly accurate 3d visualisation of the ship that remained true to the original concept. I would say the design could be improved a lot but as a frame of reference it includes the locked progression and the map/command room being the first thing you seen upon entering the ship."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "asset-creation",
+      "content": [
+        {
+          "t": "text",
+          "v": "Asset Creation"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "As the role of level designer had fallen to me and Adam I made the decision that rather than be reliant on waiting for artists and more increasing their work load to populate the environment that I would created my own assets where needed."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "trees",
+      "content": [
+        {
+          "t": "text",
+          "v": "Trees"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "One of the first assets I created was some generic trees, perhaps this one was more out of curiosity as the tree model task on youtrack had been open for over 28 days."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "oE_t_y-qdIM",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The video I used to create my own trees."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Around the time that I started working on these models Brian delivered 3 variants of trees for the forest biome so I made mine have more variation compared to his models. Following the above video I managed to create a couple of trees in a couple of hours, it wasn’t as hard as I thought it would be and this likely led to me creating more assets throughout the duration of the project."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image.webp",
+      "alt": "",
+      "width": 534,
+      "height": 445
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The end result. It includes the following:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Decimated Tree – 4440 Tris"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Douglas Fir Medium Sparse – 1123 Tris"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Douglas Fir Medium Sparse 2 – 9984 Tris"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Douglas Fir Sapling – 4586 Tris"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I was very happy with the way these assets came out and have they been integrated seamlessly with Brian’s trees to create a comprehensive forest environment. The sapling generator add-on for blender was extremely useful considering that it reduced the workload of creating trees similar to the Douglas fir due to the pine pre-set within the add-on that is similar due to the fact they both have twig leaves."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "branches",
+      "content": [
+        {
+          "t": "text",
+          "v": "Branches"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-1.webp",
+      "alt": "",
+      "width": 942,
+      "height": 415
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Following on from this I created some branches ground assets that simply involved taking my second sparse tree and removing the central piece and then exporting out the separate branches as individual FBXs."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-42.webp",
+      "alt": "",
+      "width": 809,
+      "height": 468,
+      "caption": [
+        {
+          "t": "text",
+          "v": "An earlier attempt at creating the branches. 18/10/24"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "bushes",
+      "content": [
+        {
+          "t": "text",
+          "v": "Bushes"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-3.webp",
+      "alt": "",
+      "width": 1138,
+      "height": 399
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-39.webp",
+      "alt": "",
+      "width": 883,
+      "height": 394
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Being more knowledgeable with the sapling generator I used some of the other pre-sets to create some bush models:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Bush A – 3798 Tris"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Bush B – 2276 Tris"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Bush C – 5883 Tris"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "From these 3 models 12 prefabs were created by mixing up the leaf texture and materials."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-37.webp",
+      "alt": "",
+      "width": 601,
+      "height": 389,
+      "caption": [
+        {
+          "t": "text",
+          "v": "A test bush 18/10/24"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-38.webp",
+      "alt": "",
+      "width": 569,
+      "height": 462,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Creation of bushes in blender using sapling generator 18/10/24"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "fern-and-leaves",
+      "content": [
+        {
+          "t": "text",
+          "v": "Fern and leaves"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "LUBPRqhO6xI",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-4.webp",
+      "alt": "",
+      "width": 641,
+      "height": 354
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The ferns and leaves were fairly easy to make, they consisted of simple plane manipulation to create the desired look."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In addition to models, I used Photopea filters to remove colouring and create snow versions of materials for the snow biome. The materials were changed in engine to control the whitenesss of the materials. Except for grass which we could not control in engine."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-33.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow grass"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-32.webp",
+      "alt": "",
+      "width": 360,
+      "height": 360,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow fir leaf"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-34.webp",
+      "alt": "",
+      "width": 300,
+      "height": 424,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow bush leaf"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-35.webp",
+      "alt": "",
+      "width": 360,
+      "height": 360,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow bush leaf"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-36.webp",
+      "alt": "",
+      "width": 1296,
+      "height": 1944,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Snow fern"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "rocks",
+      "content": [
+        {
+          "t": "text",
+          "v": "Rocks"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "4EqLyGsu3AA",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-8.webp",
+      "alt": "",
+      "width": 580,
+      "height": 316
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The first way I did rocks was by following the above tutorial. This process whilst fast arose with some issues, high poly rocks. Using the decimate modifier and LOD groups I created acceptable prefabs however, an issue I found was that the decimation has caused inconsistencies with the UV maps. I tried a fair amount of solutions including trying to preserve the UV data between meshes but could not get it working. In the end I found just using a cube projection would allow for similar UVs and was quick and easy, for a prototype this worked perfectly for me however the LOD change is clearly noticeable which is not ideal, I hope in the future to look at other solutions related to performance such as using billboarding and rendering with solid colour at a distance when the player does not notice. In total I created 4 FBXs with 8 meshes that were turned into 16 prefabs. This along with Dan’s pebbles sufficed for my level design needs for a time."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Eventually, I found whilst placing assets around the map that my selection of rocks was quite limited. I remembered how easy the sapling generator had been so I looked for a rock generator, first I looked at rockify whilst this plugin looked capable it was paid so I looked further. During my search I discovered there was in a fact a rock generator under Add Mesh: Extra Objects plugin and after an hour I managed to produce a wide variety of rocks."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-10.webp",
+      "alt": "",
+      "width": 544,
+      "height": 339
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I created 4 types of rocks and 10 of each within the rock generator for a total of 40 new rocks. Including:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "10 elongated rocks by increasing the z axis of the default rock"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "10 flat rocks by scaling x and z of default rock"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "10 generic rocks from default rock with tweaked settings"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "10 “icy rocks” using the ice pre-set with the idea of these rocks being pebbles and a transitionary rock between rock formations and the general terrain. The ice pre-set had a smoother output."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The triangle count of the rocks range from 2000-6000. I am extremely happy with how these have come out, especially in engine. The only issue was some rocks are very similar to each other due to using the exact same parameters but I only noticed this with 3 models of the same type. It was during the placement of these rocks I realised a lot of problems with the UVs could be solved by using a triplanar material in unity, this allowed me to merge different rocks together for a seamless connection."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-25.webp",
+      "alt": "",
+      "width": 1240,
+      "height": 860
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-26.webp",
+      "alt": "",
+      "width": 1064,
+      "height": 461,
+      "caption": [
+        {
+          "t": "text",
+          "v": "The new rocks featured in-engine 16/11/2024"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "tents",
+      "content": [
+        {
+          "t": "text",
+          "v": "Tents"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "AkFli5Y4vjM",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-5.webp",
+      "alt": "",
+      "width": 653,
+      "height": 315
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Using the tutorial as inspiration I managed to create a simplistic tent asset that I could use to represent camps. 166 Triangles it essentially follows the base shape that was made at the start of the video."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-40.webp",
+      "alt": "",
+      "width": 993,
+      "height": 427,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Implementation of first camp seen as crossing the bridge from snow island. Shown here is my created tents, rocks, weapon case and a camp fire I created using existing assets except for the glow which I messed around with particles to create."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-41.webp",
+      "alt": "",
+      "width": 797,
+      "height": 393,
+      "caption": [
+        {
+          "t": "text",
+          "v": "A camp at the crest of the hill on the path from the first camp to the spaceship crater."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "weapons-case",
+      "content": [
+        {
+          "t": "text",
+          "v": "Weapons Case"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The modelling of the weapon case was somewhat simple due to having previous experience shown below."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-6.webp",
+      "alt": "",
+      "width": 648,
+      "height": 342
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Weapon case open and closed. Approx. 966 triangles this model features 3 components the bottom, a foam insert and the top of the case which can pivot as shown above. The advantage of having it open and close it that could be animated and/or we can use the closed cases as set dressing."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "radio-tower",
+      "content": [
+        {
+          "t": "text",
+          "v": "Radio Tower"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-7.webp",
+      "alt": "",
+      "width": 740,
+      "height": 451
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The radio tower was the only model I had no frame of reference for and took me a couple of hours to get right. I started with the frame structure, and then used array to repeat the frame to get to a desired height. I repeated the process for the inner floors, when it got to the top I added a bevel and increased the size for a hexagonal top. I used the existing ladder prefab I created from Brian’s ladder model for the central ladder and the railings."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-28.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 677,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Original Implementation of the radio tower, its purpose is to be an eventual POI for the player and push them in the right direction from the spaceship."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-29.webp",
+      "alt": "",
+      "width": 828,
+      "height": 450,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Current implementation of the tower 16/11/2024 with cases and ammo added at the top."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "enemy-camp-assets",
+      "content": [
+        {
+          "t": "text",
+          "v": "Enemy camp assets"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Due to their still being a lack of content after the external testing session I wanted to try and flesh out some of the enemy camps with some actual assets so I created an a container, crate, tripod light, spikes and concrete barrier in blender. The latter two were not implemented."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-58.webp",
+      "alt": "",
+      "width": 835,
+      "height": 420,
+      "caption": [
+        {
+          "t": "text",
+          "v": "First enemy camp with containers, crates and tripod lights 28/11/2024."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "These few assets added a lot to the world being implemented at the camps but also comm stations and spaceship too, the emission and lighting also helped make these areas stand out at night."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-59.webp",
+      "alt": "",
+      "width": 493,
+      "height": 445,
+      "caption": [
+        {
+          "t": "text",
+          "v": "The crates use the cave rock texture with negative amplitude to create an almost energy/alien FX. In terms of environmental story telling these camps are meant to represent mining camps so these assets clearly help convey to the player that the aliens are actually gathering materials hence the crates and containers. The process of creating the crates just involved turning on "
+        },
+        {
+          "t": "link",
+          "href": "https://docs.blender.org/manual/en/latest/sculpt_paint/sculpting/tool_settings/dyntopo.html",
+          "c": [
+            {
+              "t": "text",
+              "v": " dyntopo"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " and then insetting faces, setting them back and giving them different materials. For the other assets I used my existing knowledge to create the models fairly quickly. The most difficult part of the process involved lining up the containers with the terrain, this was due to how time-consuming it was. For the crates and lights I used colliders and rigid bodies and allowed them to fall into place when the game is started."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Additionally, these assets and the fact the give of light act as a visual affordance to the player guiding them to directly to point of interest. In terms of colour I chose magenta due to its vibrance and that we had one point discussed the colour that were most visible to our aliens were green and purple hues. In my opinion magenta not only showcases that the crates are meant to represent energy but invoke it within the player. Furthermore, magenta within video games has some existing associations such as magic and mystery which links back to the narrative of the player and protagonist not understanding the reasons behind the presence of the aliens. These associations extend from beyond game design, potentially due to purple historically being reserved for royalty due to acquirement of the colour. This historical context adds depth to the choice of magenta to align the narrative views and feeling we want to evoke from the player with real life connections."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "block-outs",
+      "content": [
+        {
+          "t": "text",
+          "v": "Block Outs"
+        }
+      ]
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "/images/blog/fygp-level-design/imager4.webp",
+          "alt": "",
+          "width": 658,
+          "height": 369
+        },
+        {
+          "src": "/images/blog/fygp-level-design/image45.webp",
+          "alt": "",
+          "width": 830,
+          "height": 627
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imager7.webp",
+          "alt": "",
+          "width": 845,
+          "height": 601
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imager8.webp",
+          "alt": "",
+          "width": 1119,
+          "height": 610
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imager6.webp",
+          "alt": "",
+          "width": 757,
+          "height": 575
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "These screenshots capture the process of creating a block out in engine of the comm station as I learn probuilder 4/10/24"
+        }
+      ]
+    },
+    {
+      "type": "gallery",
+      "images": [
+        {
+          "src": "/images/blog/fygp-level-design/imageb2.webp",
+          "alt": "",
+          "width": 714,
+          "height": 413
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imageb5.webp",
+          "alt": "",
+          "width": 1399,
+          "height": 778
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imageb4.webp",
+          "alt": "",
+          "width": 1282,
+          "height": 767
+        },
+        {
+          "src": "/images/blog/fygp-level-design/imageb3.webp",
+          "alt": "",
+          "width": 662,
+          "height": 526,
+          "caption": "Blocking out of the comm  tation in blender 5/10/2024"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-51.webp",
+      "alt": "",
+      "width": 696,
+      "height": 385,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Comm station in engine as of 16/11/24"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The comm station block out were created originally in pro builder and then remade in blender to act as a block out for a 3d modeller to use as a base reference."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-19.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 2733,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Adam’s conept art of battery designs."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-14.webp",
+      "alt": "",
+      "width": 466,
+      "height": 389,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Battery In-engine"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The battery or alien power cell block out was created in blender following the drawn designs alongside the model I also created a custom shader for the battery to give it liquid like effect."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-design/image-60.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 674,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Shader graph for the battery liquid"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "conclusion",
+      "content": [
+        {
+          "t": "text",
+          "v": "Conclusion"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The assets I contributed were allowed for the us to convey the narrative through environmental storytelling enhancing the overall gameplay. In future project I would try to test the level as soon as possible to ensure correct placement of pois. The experience of designing the map has expanded my understandly of just how much level design can impact the gameplay espically when it comes to open-world and giving players any type of freedom. It also contributied to my personal growth in terms of 3d modelling and being a more competent level designer, any future work will include the understanding that I have developed during this project. In my opnion there were a lot of places I could have or could be improved upon namely the critical paths the player takes but excelled in other areas such as asset creation."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "references",
+      "content": [
+        {
+          "t": "text",
+          "v": "References"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Rogers, S. (2010). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Level up!: The guide to great video game design"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Lynch, K. (1960). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "The Image of The City"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ]
+    }
+  ]
+}

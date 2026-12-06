@@ -18,20 +18,28 @@ export interface Media {
   alt: string;
   /** Optional poster image for YouTube embeds (rendered before the iframe loads). */
   poster?: string;
+  /** Label for the YouTube play button (default "Play footage"). */
+  playLabel?: string;
 }
+
+/** Interactive browser showcases that replace the hero media on a case study page. */
+export type ShowcaseId = "astar" | "inventory" | "potion";
 
 export interface Project {
   slug: string;
   title: string;
   /** One-line positioning statement. */
   summary: string;
-  context: string;        // e.g. "University of Salford · Scopeium Studios"
-  period: string;         // e.g. "Sep 2024 – Apr 2025"
+  context: string; // e.g. "University of Salford · Scopeium Studios"
+  period: string; // e.g. "Sep 2024 – Apr 2025"
   role: string;
   team?: string;
   stack: string[];
-  highlights: string[];   // verifiable bullet points
+  highlights: string[]; // verifiable bullet points
+  /** Homepage card media; also the case study hero unless `showcase` is set. */
   media: Media;
+  /** Interactive showcase shown as the case study hero (the media stays available below it). */
+  showcase?: ShowcaseId;
   links: ExternalLink[];
   /** True if a full case study page exists at /work/:slug. */
   caseStudy: boolean;
@@ -63,9 +71,16 @@ export interface Role {
   competencies: string[];
 }
 
+/**
+ * Where a skill is demonstrated: a project slug ("fallen-vestige"), an internal
+ * route ("/#experience", "/notes/portfolio-v4") or an external https URL.
+ * Use the object form to override the link text.
+ */
+export type Evidence = string | { href: string; label: string };
+
 export interface SkillGroup {
   name: string;
-  items: { name: string; evidence?: string /* project slug or route */ }[];
+  items: { name: string; evidence?: Evidence | Evidence[] }[];
 }
 
 export interface Qualification {
@@ -75,6 +90,8 @@ export interface Qualification {
   period: string;
   detail?: string;
   primary?: boolean;
+  /** Individual subject grades (e.g. GCSEs), most relevant first. */
+  subjects?: { name: string; grade: string }[];
 }
 
 export interface Credential {
@@ -105,7 +122,7 @@ export interface PortfolioVersion {
 export interface Article {
   slug: string;
   title: string;
-  date: string;          // ISO date
+  date: string; // ISO date
   summary: string;
   tags: string[];
   /** Internal route or external URL. */

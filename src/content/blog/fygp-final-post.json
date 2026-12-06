@@ -1,0 +1,547 @@
+{
+  "slug": "fygp-final-post",
+  "title": "FYGP: Final Post and Conclusion",
+  "date": "2024-12-03",
+  "source": "https://jacobvillard.wordpress.com/2024/12/03/fygp-final-post-and-conlcusion/",
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "introduction",
+      "content": [
+        {
+          "t": "text",
+          "v": "Introduction"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In this final blog post I will talk about the project as a whole in terms of methodology, software and my involvement."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#introduction",
+            "c": [
+              {
+                "t": "text",
+                "v": "Introduction"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#agile-methodology",
+            "c": [
+              {
+                "t": "text",
+                "v": "Agile Methodology"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#scrums",
+            "c": [
+              {
+                "t": "text",
+                "v": "Scrums"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#youtrack",
+            "c": [
+              {
+                "t": "text",
+                "v": "YouTrack"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#scrums",
+            "c": [
+              {
+                "t": "text",
+                "v": "Unity Dev Ops(Plastic)"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#team-building-sessions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Team Building Sessions"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#my-role-in-the-team",
+            "c": [
+              {
+                "t": "text",
+                "v": "My Role in the Team"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#conclusion",
+            "c": [
+              {
+                "t": "text",
+                "v": "Conclusion"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-final-post#references",
+            "c": [
+              {
+                "t": "text",
+                "v": "References"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "agile-methodology",
+      "content": [
+        {
+          "t": "text",
+          "v": "Agile Methodology"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In terms of development we worked in sprints, the separation was in my opinion epically helpful when it came to meeting certain milestones such as testing sessions and deadlines. Our work was all centralised on YouTrack which was easy to follow, we also had a game design document(GDD) however this was rarely updated. I would say the GDD was a useful reference point for the topics that we had covered but it lacked a live version or overall summary and some member of the group including myself were often at conflict in what we thought the vision for the game was. In my opinion, the GDD could have been improved in 3 ways:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Regular updates weekly or bi-weekly"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "An overall summary of the GDD"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Porting a lot of the information to the YouTrack knowledge Base"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Whilst I believe the GDD could have been improved upon, it is credit to our methodology and project manager we met our milestones, deadline on time as well as completing the majority of our original scope set out in our original pitch presentation in addition to more features to fill the gaps we had not considered. Specifically, we were prepared for both testing session with this methodology and it allowed to iterate on our design and add improvements with no delay."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The iterative design methods we employed involved a lot of playtesting to refine our game. “In the case of games, iterative design means playtesting. ” (Fullerton, 2008, p. 16). According to Fullerton the best way to approach iterative development is “Test, analyse, refine. And repeat” due to the fact a player can never be predicted, in this I agree as players often did unexpected things. However by following the above design process I believe we ended up with a very refined end product."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "scrums",
+      "content": [
+        {
+          "t": "text",
+          "v": "Scrums"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The scrums were conducted every week, and it was good indicator of how much and what work each member was contributing. They worked well in informing me of where everyone was at and I assume this the same for our Project Manager(Adam). I would say as an improvement we could have more meetings outside of scrums to discuss group work. I would say that we struggled to maintain engagement from the entire group for the entire process, one idea Adam had was getting in a circle and doing it which was probably the solution as it ensured better engagement. They were also very useful in identifying areas that might be prone or currently falling behind."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/12/project-management-planning.docx",
+      "label": "Group Project Management & Planning Document(Adam’s Work)"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "youtrack",
+      "content": [
+        {
+          "t": "text",
+          "v": "YouTrack"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For me You track was a new software but after a couple of week I was well versed in it. Whilst some group members were less inclined to use the logging feature I actively did so after I completed a task or at the very least at the end of each day I worked (16th September onwards). By project completion I had been assigned 113 tasks and reported 107 tasks to the boards. Whilst not directly my responsibility I also increased my you track proficiency by managing other tasks some that were not mine that need updating or correcting and group tasks a whole which allowed for me to help foster an up-to-date environment with all our tasks and time logged. Near the end of the semester I also made the project publicly accessible so it is possible to view all the tasks on you track and who was assigned to what, below I have also attached my own timesheet and task list(with time tracking comments) that were generated using the youtrack reports system. For me personally, youtrack helped me in having an optimised workflow allowing me to focus on tasks assigned me and occasionally completing open tasks. It was a great way to view progress and time spent too, it provided transparency and accountability for every group member which I believed was an encouraging factor for us to be productive. For future improvement I would focus on providing more detail in my time tracking comments."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "You can check the project live at: "
+        },
+        {
+          "t": "link",
+          "href": "https://fygp.youtrack.cloud/",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://fygp.youtrack.cloud/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/12/jv2.xlsx",
+      "label": "My YouTrack Timesheet 27/11/2024"
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/12/jv.xlsx",
+      "label": "My YouTrack Task List With Time Tracking Comments 27/11/2024"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "scrums",
+      "content": [
+        {
+          "t": "text",
+          "v": "Unity Dev Ops(Plastic)"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Unity dev ops formerly plastic was also new for me as I only had previous experience using GitHub, I had tried to install plastic once before but it was impossibly hard to get working. However, I was pleasantly surprised at how easy it was to use this time and its visual display of commits and branches made tracking and merging versions fairly easy. The version control was extremely useful for fostering collaboration as we could work on different feature simultaneously on different branches and merge them in at a later date. For future improvement I would like to improve my commit comments and ensure that commits have the YouTrack task within them. I would also like to make better usage of utilisation of branches as I tended to claim as my personal commit branches."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-final-post/image-2.webp",
+      "alt": "",
+      "width": 1260,
+      "height": 450,
+      "caption": [
+        {
+          "t": "text",
+          "v": "The visualisation of our branches and commits on Unity Dev ops."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Below I have attached my plastic commit history, which was hard to attain due unity dev ops lacking the ability to export the history using the software."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/12/plastic_commit_history.xlsx",
+      "label": "My Plastic Commit History 27/11/2024"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "team-building-sessions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Team Building Sessions"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Due to one of the big inspirations of our game having been 7 days to die I suggested we should do weekly team building sessions playing the game. In the beginning, it started with me just me and Adam then Danial joined us when his pc was fixed and Hamza joined us when he finally acquired his pc. Brian never joined us for sessions, when I asked him he cited not wanting to spend money, when Danial offered to pay he cited not wanting to spend other people’s money. When I suggested on multiple occasions that one of us gives the money as a loan he never gave me a response and I later learned he had told others he just didn’t want to play. This was unfortunate as I would say the team building sessions allowed me to have closer relationship with every single member who participated. I really enjoyed playing them, there were something I looked forward to doing with the group especially as it was expected attendance meaning that some group work actually involved having fun and building up our relations as a group and as studio. I would say the sessions helped increase our team morale especially when we see some of the issues the game we were playing had, our game could have issues and still be fun. There is not much that I would say could be improved upon our team building sessions(except full attendance), it was a big strength of our project. In the future, I may stream these sessions so they can be saved as it would be nice to look back on them from a personal and group standpoint."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "my-role-in-the-team",
+      "content": [
+        {
+          "t": "text",
+          "v": "My Role in the Team"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In terms of roles I would say mine was quite diverse however I would categorise them into the following:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Programmer – My main role, a role that allowed me to push the project forward on the coding side. I developed a lot of gameplay mechanics and features discussed in my other blog posts. At one point we had actually completed almost every programming task which led to me spending less hours on tasks such as the skill tree to stretch them out so the art side could catch up easier and this is supported by a considerable drop in hours for the month in November(October I logged 136, November I logged 82 hours)."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "3D Modeller – I modelled a lot of asset I required for level design"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Quality Assurance tester – I consistently tested my systems, other systems and different areas of the game map. Without this contribution some system may have ended up buggier to our internal and external testers."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Creative Director – An informal role however I strived to maintain our game’s vision including the integrity of Danial’s original idea, gaining vital input from the group about the direction of our game and being the final decider in decisions where the group was split down the middle(Only the ratio of day minutes to night which we changed based on testing anyway). I ended up not referencing the role at all due to internal controversy but I continued in its responsibilities regardless."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Project Coordinator – The best definition I could think of for a variety of task I did to support our Project Manager and the project as a whole. In this role, I ensure tasks were up to date, I spoke with some member about speaking being professional in naming conventions and documentation that could be made publicly accessible as seen as inappropriate. I also worked on creating the studios x account available at "
+          },
+          {
+            "t": "link",
+            "href": "https://x.com/scopeium",
+            "c": [
+              {
+                "t": "text",
+                "v": "https://x.com/scopeium"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " as well as the logo included in the x profile picture and game splash screen using adobe express logo creator. Scopeium Studios is of course a nod to the scope of our game"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "My role as creative director had some controversy, whilst it was originally a joke it became more official, and I took on the role, I value everyone’s input and believed my main role was only deciding between different conflicting ideas. Some ideas I asked for them to be written down and brought up at a later date. However, Brian was rude to me on multiple occasions, when confronted he claimed I was rude to everyone in the group and in the class, whilst I asked about relationships in the group and everyone said they were ok with me, as for externally class wise his reasoning was being I laughed at a joke dan made mocking other people group which apparently in his words meant I “thought everyone else’s game’s were shit”. This honestly baffled me as I don’t hold that opinion and have made it expressly clear what I like and dislike about other projects both in light conversation and the testing session feedback. Another point of argument was that programming was easier and faster than modelling; to which I said they were incomparable although Brian was convinced and used his previous experience of coding as proof which once again confused me because if that was the case why choose modelling instead of coding. I offered to put it behind us and move forward and for him to attend the team building session as he has not attended any and I believe that was a contributing factor to our strained relationship as he has never even got to know me outside of a university work environment. His reasoning for not playing was that he did not want to waste his money, when offered for someone else to pay he did not want their money even as a loan. He did not attend the session, and our current relationship is either neutral or distant."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Decisions as creative director:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Trees should be Douglas fir- this was more of an idea and no one contested it."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Not to include cloning as a lore element as in my opinion it would increase scope and I believed it wouldn’t fit into our narrative of which was agreed by one other and the rest of group remaining neutral."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Due to disagreements about how long night and day should be I settled on the middle a ratio of 3 day minutes to 2 night minutes. After the testing session we found that this way longer than anticipated and the ratio was changed to 3 day minutes to 1 night minute."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "I shut down a suggestion to change the crawler enemy type to a “beetle” because it “made more sense” as it I didn’t really see a difference and it was way too late in the project, the crawler had already being implemented by this stage and whilst they claimed they had brought up the issue earlier it never made it to me as creative director or Adam as project manager."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Whilst I consider my personas between my personal, student and professional life extremely different and rarely having overlap except with those whom I consider friends and in the case of the team building session I would never resort to plain backhand comments and insults always maintaining a professional relation even with those who have conflicting personalities so I am okay in saying I was deeply offended that someone would do it to me and as he did not make effort to turn up to the team building session our current relationship is probably unsustainable and will lead to more problems in the future of the project although I will do my best to remain amicable as I would not want to overshadow all the good work we have completed throughout the project with petty drama."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-final-post/image-3.webp",
+      "alt": "",
+      "width": 1110,
+      "height": 148,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Discord Correspondence with the Project Manager"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In the future, I may chose directly address my problems due to attempting to resolve the issue through what I believed to be the proper channel and impartiality being unsuccessful. Additionally, I may wish to pick up the role of creative director again in a more official capacity as perhaps being less inclined to it due to the problems our game vision may have become 5 visions. Alternatively, the role could be given to someone else or abolished completely in favour of a democratic process."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "conclusion",
+      "content": [
+        {
+          "t": "text",
+          "v": "Conclusion"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In conclusion, the project went very well for me and the group apart from some specific things such as the artists lacking communication with us and the group in general. However, the project stayed on the rails and we saw it to a good final conclusion. In its current states, I can see the many flaws but at the same time I am very pleased with the progress and effort that has gone into the project .The game experience although needs a lot improvement and refinement was unexpectedly fun the last time I completed a playthrough even though I have tested the various system countless times. Personally, this project pushed me to grow in a variety of ways. As a programmer, I was able to better improve my technical skills in Unity, and Plastic SCM, learning to collaborate using version control. As a 3D modeler and Quality Assurance tester, I gained a deeper understanding of how assets and functionality go hand in hand in crafting a unique player experience. Perhaps most importantly, my role as a Project Coordinator taught me the value of clear communication, task management, and professionalism. I will certain utilise the learnings from this project in the future. As a group we successfully developed a functional game prototype, achieving our initial project goals."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "references",
+      "content": [
+        {
+          "t": "text",
+          "v": "References"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Fullerton, T. (2008.). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Game design workshop: A playcentric approach to creating innovative games"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " (2nd ed.)."
+        }
+      ]
+    }
+  ]
+}

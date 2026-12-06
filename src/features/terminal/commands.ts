@@ -5,6 +5,7 @@ import { skills } from "@/content/skills";
 import { completedCredentials, education } from "@/content/education";
 import { currentVersion, versions } from "@/content/versions";
 import { articles } from "@/content/articles";
+import { formatDay, percent, stats } from "@/content/stats";
 import { withTimeout, TimeoutError } from "@/components/loader/useAsyncWithTimeout";
 import { own } from "@/lib/own";
 import type { CommandContext, CommandDefinition, CommandGroup, CommandResult, Line, Segment, Tone } from "./types";
@@ -162,7 +163,11 @@ const definitions: CommandDefinition[] = [
     summary: "Degree and qualifications",
     group: "Work",
     run: () =>
-      result(education.map((q) => line(t(q.title, q.primary ? "signal" : "default"), t(` — ${q.grade}`), t(q.period ? `  ${q.period}` : "", "muted")))),
+      result(
+        education.map((q) =>
+          line(t(q.title, q.primary ? "signal" : "default"), t(` — ${q.grade}`), t(q.period ? `  ${q.period}` : "", "muted")),
+        ),
+      ),
   },
   {
     name: "credentials",
@@ -186,7 +191,9 @@ const definitions: CommandDefinition[] = [
       const target = (section ?? "").replace(/^[~/#.]+/, "").toLowerCase();
       if (!target || target === "home") return result([line(t("→ top"))], { type: "navigate", to: "/" });
       if (!(SECTIONS as readonly string[]).includes(target)) {
-        return result([line(t(`No section "${section}". Sections: `, "danger"), ...SECTIONS.flatMap((s) => [cmd(s, `goto ${s}`), t(" ")]))]);
+        return result([
+          line(t(`No section "${section}". Sections: `, "danger"), ...SECTIONS.flatMap((s) => [cmd(s, `goto ${s}`), t(" ")])),
+        ]);
       }
       return result([line(t(`→ #${target}`))], { type: "navigate", to: `/#${target}` });
     },
@@ -210,14 +217,16 @@ const definitions: CommandDefinition[] = [
     group: "Site",
     run: () =>
       result([
-        ...[...versions].reverse().map((v) =>
-          line(
-            t(pad(`v${v.version}`, 9), v.current ? "path" : "signal"),
-            t(pad(v.name, 24)),
-            t(pad(v.period, 22), "muted"),
-            v.current ? t("you are here", "path") : cmd(`launch`, v.command),
+        ...[...versions]
+          .reverse()
+          .map((v) =>
+            line(
+              t(pad(`v${v.version}`, 9), v.current ? "path" : "signal"),
+              t(pad(v.name, 24)),
+              t(pad(v.period, 22), "muted"),
+              v.current ? t("you are here", "path") : cmd(`launch`, v.command),
+            ),
           ),
-        ),
         blank,
         line(t("Or see the timeline: "), cmd("goto versions")),
       ]),
@@ -262,19 +271,53 @@ const definitions: CommandDefinition[] = [
       ]),
   },
   {
+    name: "stats",
+    summary: "Project-management and GitHub numbers",
+    group: "Site",
+    run: () => {
+      const y = stats.youtrack;
+      const g = stats.github;
+      const bar = (share: number) => "█".repeat(Math.max(1, Math.round(share / 4)));
+      return result([
+        line(t("fallen vestige · youtrack", "path")),
+        line(t("  issues    ", "muted"), t(`${y.issues} logged, ${y.resolved} resolved over ${y.sprints} sprints`)),
+        line(
+          t("  mine      ", "muted"),
+          t(
+            `${y.reportedByMe} reported (${percent(y.reportedByMe, y.issues)}%), ${y.resolvedAssignedToMe} resolved (${percent(y.resolvedAssignedToMe, y.resolved)}%)`,
+          ),
+        ),
+        line(t("  board     ", "muted"), link("fygp.youtrack.cloud", "https://fygp.youtrack.cloud/issues")),
+        line(),
+        line(t("github", "path")),
+        line(t("  repos     ", "muted"), t(`${g.publicRepos} public, ${g.commits} commits to my own`)),
+        ...g.languages.map((l) => line(t(`  ${l.name.padEnd(10)}`, "muted"), t(bar(l.share) + " ", "signal"), t(`${l.share}%`))),
+        line(),
+        line(t(`snapshot from ${formatDay(stats.fetchedAt)}`, "muted")),
+      ]);
+    },
+  },
+  {
     name: "commits",
     summary: "Latest commits to this site",
     group: "Site",
     async: true,
     run: async (_args, ctx) => {
-      const data = await fetchJson<GitHubCommit[]>("https://api.github.com/repos/jacobvillard/jacobvillard.github.io/commits?per_page=5", ctx);
+      const data = await fetchJson<GitHubCommit[]>(
+        "https://api.github.com/repos/jacobvillard/jacobvillard.github.io/commits?per_page=5",
+        ctx,
+      );
       if (!data.ok) return result([line(t(data.message, "danger"))]);
       if (!Array.isArray(data.value)) return result([line(t("Unexpected response from GitHub.", "danger"))]);
       return result(
         data.value.slice(0, 5).map((c) =>
           line(
             t(String(c.sha ?? "").slice(0, 7) + "  ", "path"),
-            t(String(c.commit?.message ?? "").split("\n")[0].slice(0, 72)),
+            t(
+              String(c.commit?.message ?? "")
+                .split("\n")[0]
+                .slice(0, 72),
+            ),
             t(`  ${relativeTime(c.commit?.author?.date, ctx.env.now())}`, "muted"),
           ),
         ),
@@ -287,7 +330,10 @@ const definitions: CommandDefinition[] = [
     usage: `theme <${Object.keys(THEMES).join("|")}|reset>`,
     group: "Site",
     run: ([name]) => {
-      if (!name) return result([line(t("themes: "), ...Object.keys(THEMES).flatMap((k) => [cmd(k, `theme ${k}`), t(" ")]), cmd("reset", "theme reset"))]);
+      if (!name)
+        return result([
+          line(t("themes: "), ...Object.keys(THEMES).flatMap((k) => [cmd(k, `theme ${k}`), t(" ")]), cmd("reset", "theme reset")),
+        ]);
       if (name === "reset") return result([line(t("Accent reset."))], { type: "theme", accent: null });
       const value = own(THEMES, name.toLowerCase());
       if (!value) return result([line(t(`Unknown theme "${name}".`, "danger"))]);
@@ -323,9 +369,17 @@ const definitions: CommandDefinition[] = [
     name: "history",
     summary: "Commands you've run",
     group: "Site",
-    run: (_args, { history }) => result(history.length ? history.map((h, i) => line(t(pad(String(i + 1), 4), "muted"), cmd(h))) : [line(t("No history yet.", "muted"))]),
+    run: (_args, { history }) =>
+      result(
+        history.length ? history.map((h, i) => line(t(pad(String(i + 1), 4), "muted"), cmd(h))) : [line(t("No history yet.", "muted"))],
+      ),
   },
-  { name: "date", summary: "Current date and time", group: "Site", run: (_args, { env }) => result([line(t(new Date(env.now()).toString()))]) },
+  {
+    name: "date",
+    summary: "Current date and time",
+    group: "Site",
+    run: (_args, { env }) => result([line(t(new Date(env.now()).toString()))]),
+  },
   { name: "echo", summary: "Print text", usage: "echo <text>", group: "Fun", run: (args) => result([line(t(args.join(" ")))]) },
   { name: "clear", summary: "Clear the screen", group: "Site", run: () => result([], { type: "clear" }) },
   { name: "exit", summary: "Close the terminal", group: "Site", run: () => result([], { type: "close" }) },
@@ -353,8 +407,13 @@ type FetchOutcome<T> = { ok: true; value: T } | { ok: false; message: string };
 /** Fetch JSON with an 8s timeout, mapping every failure to a friendly message. */
 async function fetchJson<T>(url: string, ctx: CommandContext): Promise<FetchOutcome<T>> {
   try {
-    const response = await withTimeout((signal) => ctx.fetch(url, { signal, headers: { Accept: "application/json" } }), FETCH_TIMEOUT_MS, ctx.signal);
-    if (response.status === 403 || response.status === 429) return { ok: false, message: "Rate limited by the API — try again in a few minutes." };
+    const response = await withTimeout(
+      (signal) => ctx.fetch(url, { signal, headers: { Accept: "application/json" } }),
+      FETCH_TIMEOUT_MS,
+      ctx.signal,
+    );
+    if (response.status === 403 || response.status === 429)
+      return { ok: false, message: "Rate limited by the API — try again in a few minutes." };
     if (!response.ok) return { ok: false, message: `Request failed (HTTP ${response.status}).` };
     return { ok: true, value: (await response.json()) as T };
   } catch (error) {
@@ -367,7 +426,13 @@ async function fetchJson<T>(url: string, ctx: CommandContext): Promise<FetchOutc
 export function relativeTime(iso: string | undefined, now: number): string {
   if (!iso) return "";
   const seconds = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  const units: [number, string][] = [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]];
+  const units: [number, string][] = [
+    [31536000, "y"],
+    [2592000, "mo"],
+    [86400, "d"],
+    [3600, "h"],
+    [60, "m"],
+  ];
   for (const [size, label] of units) if (seconds >= size) return `${Math.floor(seconds / size)}${label} ago`;
   return "just now";
 }
@@ -413,9 +478,7 @@ export async function executeCommand(raw: string, ctx: CommandContext): Promise<
   const def = findCommand(name);
   if (!def) {
     const names = definitions.flatMap((d) => [d.name, ...(d.aliases ?? [])]);
-    const closest = names
-      .map((n) => ({ n, d: editDistance(name, n) }))
-      .sort((a, b) => a.d - b.d)[0];
+    const closest = names.map((n) => ({ n, d: editDistance(name, n) })).sort((a, b) => a.d - b.d)[0];
     return result([
       closest && closest.d <= 2
         ? line(t(`command not found: ${name}. Did you mean `, "danger"), cmd(closest.n), t("?", "danger"))

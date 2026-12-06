@@ -23,9 +23,20 @@ export const education: Qualification[] = [
   },
   {
     title: "GCSEs",
-    grade: "Maths 8 · Computer Science 6 · Combined Science 7/7",
+    grade: "9 subjects",
     institution: "",
     period: "",
+    subjects: [
+      { name: "Mathematics", grade: "8" },
+      { name: "Computer Science", grade: "6" },
+      { name: "Combined Science", grade: "7/7" },
+      { name: "English Language", grade: "7" },
+      { name: "English Literature", grade: "7" },
+      { name: "French", grade: "7" },
+      { name: "History", grade: "6" },
+      { name: "Religious Studies", grade: "6" },
+      { name: "Creative iMedia (Level 2)", grade: "Distinction" },
+    ],
   },
 ];
 
@@ -55,8 +66,21 @@ export const credentials: Credential[] = [
     detail: "Distinction, Best in School",
     status: "completed",
   },
-  { title: "Claude Code 101", issuer: "Anthropic", year: "", status: "planned" },
-  { title: "Claude Code in Action", issuer: "Anthropic", year: "", status: "planned" },
+  // Course names and issue dates checked on the public verification pages (both issued 6 Dec 2026).
+  {
+    title: "Claude Code 101",
+    issuer: "Anthropic Academy",
+    year: "2026",
+    href: "https://academy.claude.com/verify/c7f4233f0f3b482dd560332f6fd3d231",
+    status: "completed",
+  },
+  {
+    title: "Claude Code in Action",
+    issuer: "Anthropic Academy",
+    year: "2026",
+    href: "https://academy.claude.com/verify/8aa88de75e607664438db3d1944c059b",
+    status: "completed",
+  },
   { title: "Probability and probability distributions", issuer: "", year: "", status: "planned" },
   { title: "Statistics", issuer: "", year: "", status: "planned" },
   { title: "GitHub Skills", issuer: "GitHub", year: "", status: "planned" },

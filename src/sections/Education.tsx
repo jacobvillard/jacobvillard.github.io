@@ -17,14 +17,23 @@ export function Education() {
           {primary.detail && (
             <ul className="mt-8 flex flex-wrap gap-1.5" aria-label="Relevant modules">
               {primary.detail.split(" · ").map((m) => (
-                <li key={m} className="chip">{m}</li>
+                <li key={m} className="chip">
+                  {m}
+                </li>
               ))}
             </ul>
           )}
           {/* Decorative: a tiny solved grid in the corner, echoing the loader. */}
           <svg className="absolute right-6 top-6 opacity-60" width="54" height="30" viewBox="0 0 54 30" aria-hidden>
             {Array.from({ length: 18 }, (_, i) => (
-              <rect key={i} x={(i % 6) * 9} y={Math.floor(i / 6) * 10} width="7" height="8" fill={[0, 1, 7, 13, 14, 15, 16, 17].includes(i) ? "rgb(var(--path))" : "rgb(var(--line) / 0.08)"} />
+              <rect
+                key={i}
+                x={(i % 6) * 9}
+                y={Math.floor(i / 6) * 10}
+                width="7"
+                height="8"
+                fill={[0, 1, 7, 13, 14, 15, 16, 17].includes(i) ? "rgb(var(--path))" : "rgb(var(--line) / 0.08)"}
+              />
             ))}
           </svg>
         </Reveal>
@@ -41,6 +50,16 @@ export function Education() {
                   <p className="font-mono text-sm text-fg">{q.grade}</p>
                   {q.period && <p className="label mt-1">{q.period}</p>}
                 </div>
+                {q.subjects && (
+                  <dl className="col-span-2 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+                    {q.subjects.map((s) => (
+                      <div key={s.name} className="flex items-baseline justify-between gap-3 border-b border-line/[0.06] pb-1.5">
+                        <dt className="text-muted">{s.name}</dt>
+                        <dd className="font-mono text-fg">{s.grade}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </Reveal>
             ))}
           </ul>
@@ -52,7 +71,18 @@ export function Education() {
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-path" aria-hidden />
                 <div>
                   <p className="text-fg">
-                    {c.href ? <a href={c.href} className="link" target="_blank" rel="noopener noreferrer">{c.title}</a> : c.title}
+                    {c.title}
+                    {c.href && (
+                      <a
+                        href={c.href}
+                        className="link ml-2 font-mono text-xs"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Verify ${c.title} credential`}
+                      >
+                        verify ↗
+                      </a>
+                    )}
                   </p>
                   <p className="text-sm text-muted">
                     {c.issuer} · {c.year}

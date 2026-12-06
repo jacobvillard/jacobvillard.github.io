@@ -42,13 +42,28 @@ test.describe("home page", () => {
     await expect(page.locator("#contact")).toBeInViewport();
   });
 
+  test("skills link to evidence, credentials link to verification", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#skills a[href='/#role-light-wonder']").first()).toBeAttached();
+    await expect(page.locator("#education a[href^='https://academy.claude.com/verify/']")).toHaveCount(2);
+    await expect(page.locator("#education")).toContainText("Religious Studies");
+  });
+
+  test("archive preview links into the archive page", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Browse all \d+ projects/ })).toHaveAttribute("href", "/work/archive");
+    await page.locator("#work a[href='/work/archive#fps-demo']").click();
+    await expect(page).toHaveURL(/\/work\/archive#fps-demo$/);
+    await expect(page.locator("#fps-demo")).toBeInViewport();
+  });
+
   test("content is fully visible with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
-    const hidden = await page.locator("[data-reveal]").evaluateAll(
-      (elements) => elements.filter((el) => getComputedStyle(el).opacity !== "1").length,
-    );
+    const hidden = await page
+      .locator("[data-reveal]")
+      .evaluateAll((elements) => elements.filter((el) => getComputedStyle(el).opacity !== "1").length);
     expect(hidden).toBe(0);
   });
 });
@@ -68,6 +83,18 @@ test.describe("routes", () => {
     ["/notes/accessibility-dissertation", "Accessibility"],
     ["/notes/crazy-chess", "chess"],
     ["/notes/imager", "social media app"],
+    ["/notes", "Writing"],
+    ["/notes/astar-pathfinding", "A* Pathfinding"],
+    ["/notes/tetris-inventory-journey", "Tetris"],
+    ["/notes/fygp-level-design", "Level Design"],
+    ["/notes/fygp-final-post", "Final Post"],
+    ["/notes/fygp-enemy-behaviour", "Enemy Behaviour"],
+    ["/notes/fygp-ui-and-systems", "UI and Systems"],
+    ["/notes/fygp-player-items-interaction", "Player, Items"],
+    ["/notes/fygp-level-prototyping", "Level Prototyping"],
+    ["/notes/portfolio-website-v2", "Portfolio Website"],
+    ["/notes/poly-racer", "Poly Racer"],
+    ["/notes/digital-narrative", "Digital Narrative"],
   ] as const;
 
   for (const [path, title] of routes) {
@@ -163,8 +190,13 @@ test.describe("portfolio archive", () => {
 
   test("version timeline launch links point at the archives", async ({ page }) => {
     await page.goto("/");
-    const hrefs = await page.locator("#versions a[href^='/siteHist']").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    expect(new Set(hrefs)).toEqual(new Set(["/siteHist/oldSite/index.html", "/siteHist/index.html", "/siteHist/v3/"]));
+    // Poll: under parallel load the section may not have rendered when the page first settles.
+    await expect
+      .poll(async () => {
+        const hrefs = await page.locator("#versions a[href^='/siteHist']").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+        return [...new Set(hrefs)].sort();
+      })
+      .toEqual(["/siteHist/index.html", "/siteHist/oldSite/index.html", "/siteHist/v3/"]);
   });
 });
 
@@ -176,15 +208,53 @@ test.describe("interactive demos", () => {
     await expect(page.getByRole("radio", { name: "Hierarchical A*" })).toHaveAttribute("aria-checked", "true");
   });
 
-  test("inventory demo is keyboard operable", async ({ page }) => {
-    await page.goto("/work/tetris-inventory");
-    const shield = page.getByRole("button", { name: /^Shield/ }).first();
-    await shield.focus();
-    await page.keyboard.press("Enter");
-    for (const key of ["ArrowRight", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown"]) {
-      await page.keyboard.press(key);
+  test("case studies with a showcase say it is derived from the original source", async ({ page }) => {
+    for (const slug of ["hierarchical-astar", "tetris-inventory", "potion-shop"]) {
+      await page.goto(`/work/${slug}`);
+      const frame = page.locator("figure[aria-labelledby=showcase-title]");
+      await expect(frame).toContainText("derived from the original Unity C# source");
+      await expect(frame.locator("a[href^='https://github.com/jacobvillard/']").first()).toBeAttached();
     }
+  });
+
+  test("the A* viewer uses the original 10 × 10 clusters", async ({ page }) => {
+    await page.goto("/work/hierarchical-astar");
+    await expect(page.getByText("10×10").first()).toBeVisible();
+  });
+
+  test("inventory: keyboard moves an item from the chest into the inventory", async ({ page }) => {
+    await page.goto("/work/tetris-inventory");
+    const item = page.locator("[role=group][aria-label^='Chest grid'] button").first();
+    await item.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/Shield placed at column/)).toBeAttached();
+    for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("p.sr-only[aria-live]")).toContainText("placed in the inventory");
+    await expect(page.locator("[role=group][aria-label^='Inventory grid'] button")).toHaveCount(1);
+  });
+
+  test("inventory: right-click uses an item", async ({ page }) => {
+    await page.goto("/work/tetris-inventory");
+    const chest = page.locator("[role=group][aria-label^='Chest grid'] button");
+    const before = await chest.count();
+    await chest.first().click({ button: "right" });
+    await expect(chest).toHaveCount(before - 1);
+    await expect(page.locator("p.sr-only[aria-live]")).toContainText("Used");
+  });
+
+  test("potion: brewing Health with the real recipe succeeds", async ({ page }) => {
+    await page.goto("/work/potion-shop");
+    const b = (name: string) => page.getByRole("button", { name, exact: true });
+    for (let i = 0; i < 4; i++) await b("Water").click();
+    for (let i = 0; i < 4; i++) await b("Honey").click();
+    await b("Rose").click();
+    await b("Rose").click();
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "dry", exact: true }).first().click();
+    await expect(page.getByRole("button", { name: "to cauldron →" })).toHaveCount(2, { timeout: 5000 });
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "to cauldron →" }).first().click();
+    await b("Boil").click();
+    await expect(b("Boiled")).toBeVisible({ timeout: 5000 });
+    await b("Strike with staff").click();
+    await expect(page.getByText("Health potion")).toBeVisible();
   });
 });

@@ -1,0 +1,462 @@
+{
+  "slug": "fygp-enemy-behaviour",
+  "title": "FYGP: Enemy Behaviour",
+  "date": "2024-12-03",
+  "source": "https://jacobvillard.wordpress.com/2024/12/03/fygp-enemy-behaviour/",
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "introduction",
+      "content": [
+        {
+          "t": "text",
+          "v": "Introduction"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In this post I will discuss the development of the enemies and their behaviour. For the most part the enemies were jointly developed by me and Adam Mir together with us directly calling and coding the behaviour together for the enemy scripts."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "implementation",
+      "content": [
+        {
+          "t": "text",
+          "v": "Implementation"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "We wanted to produce 3 enemy types:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Crawlers"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Stalkers"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Humza"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "28/9/24 We started with creating a basic enemy ai script it which checked if the player was in its vision using collider to detect it was in its range and if it was it would shoot a check if there was line of sight to control functionality."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-enemy-behaviour/image-4.webp",
+      "alt": "",
+      "width": 287,
+      "height": 166,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Update code"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-enemy-behaviour/image-5.webp",
+      "alt": "",
+      "width": 664,
+      "height": 331,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Shoot out a raycast to check if enemy has line of sight"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "LRpltal2OhM",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy Scanning the environment"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "lUJLuFuKjtk",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy Patrolling"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "5zkW-EPA37c",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy chasing the player"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "30/09/2024 This idea was inspired from a previous project I worked and its purpose is to save resources, by having a bool that checks if the player is in or not within where the played can be spotted saves on having many ray casts instead having just one to confirm whether or not the enemy has line of sight within a certain field of visions"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "We then went ahead and implemented the main behaviour for enemies:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Patrol – The enemy patrol by picking a random point within 10"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Idle – Scans the environment 3 times by turning a set amount of degrees before moving back to patrol state"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Chase – If the enemy has seen the player, they will go to the player and look at them"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "We also created two empty placeholder for search and escape states."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-enemy-behaviour/image-6.webp",
+      "alt": "",
+      "width": 511,
+      "height": 126,
+      "caption": [
+        {
+          "t": "text",
+          "v": "“Optimised” code"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "1/10/ 204 We then went on to add an escape state, in this state if the enemy health is below 20% they run away to an escape point set on the map in which they are respawned. One issue we encountered was that enemies were bested by slopes, this was due to the height of the vision colliders the solution we had was putting it on a child game object and having that look towards the player on the vertical axis only and then the parent only look on horizontal axis. We encountered a few issues namely getting the wrong forward and having the collider spasm out at runtime but eventually we got it right and it followed the player up slope."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "rb6YUtrHFLE",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy escaping"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "After some testing I found the enemies could get stuck outside the navmesh, after baking the navmesh again the problem went away."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Next I went and added comment to explain what we had written, I also added a feature that the enemies could detect player via sound."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "2/10/2024 We added an attack state where they shoot and melee at the player."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "MbvS_PjqtgY",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy shooting a lot of bullets"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "Q-8AIMvFvkE",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy shooting a large inaccuracy"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "lUJLuFuKjtk",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Enemy shooting with an acceptable inaccuracy"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "3/10/2024 On Connor’s advice we decided to convert our script into a state machine using the following blog post "
+        },
+        {
+          "t": "link",
+          "href": "https://onewheelstudio.com/blog/2020/6/16/the-state-pattern",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://onewheelstudio.com/blog/2020/6/16/the-state-pattern"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". We added the switch case into the update function. Later when I get home I converted every function and set up the full implementation of the state machine."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "17/10/2024 We implemented basic stalker behaviour and fixed an issue with the navmesh where the entire under the sea was baked navmesh. Adam added a cube with a carve modifier that was at seabed level that prevented us baking the navmesh at such a big size which resulted in a massive performance performance boosts and the enemies could no longer walk under the sea."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "We then worked on our basic stalker behaviour which essentially meant if our enemy type was stalker they would group and attack the player with a melee range. This involved creating an enemy to store combat status as stalker attacks happen due to a certain time out of combat."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "19/10/2024 We added lingering behaviour to our enemies, in this commit we ensured that the stalkers would linger at a safe distance from the player unless provoked until their friends spawn. We also added full functionality to the enemy manager, when the conditions are right it will spawn an enemy 30 metres south with a 10 metre radius, if there isn’t an acceptable spawn point within this area it will try every compass direction. When all the stalkers are spawned we run a coroutine to track time passed after 30 seconds has passed we switch them to chase state. If the initial stalker is killed the attack is finished otherwise the entire attack must play out even if you attack one of them after more have spawned they will attack you. I also refactored the enemy manager for better readability and fixed some issues I found with its behaviour. This behaviour is ideal as it means stalkers will start stalking you from behind and this can create a unsuspected scare whilst avoiding the cliché environments Spooky/haunted house/graveyard Rogers(2010) talks about. This I believe has led to more genuine jump scares for our play testers."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "reflection",
+      "content": [
+        {
+          "t": "text",
+          "v": "Reflection"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Whilst our implementation has been extremely robust there are some areas we could have improved upon during development. The biggest advantage was that the code worked and we didn’t need to add it again. We could have used parent and child classes to separate behaviour for a more optimised implementation, this would also make adding enemy variants in the future easier. I am satisfied with the outcome of my code that I developed with Adam. It was my first time using state machines with default unity nav meshes. The biggest problems that arose came in the form of bugs that were fairly easy to iron out."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In addition to this our enemy manager used a singleton pattern and is a central controller for all our stalkers, one issue is that we spawn a prefab when they cross the bridge between islands when we could have just changed a bool in the script instead. This would actually ensure that an Enemy Manager is always accessible for us to use."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The enemy behaviour itself contributed greatly to the experience being great for general stealth/fighting as well as being suitable for ambushes and organic jump scares. We also implemented a lot of the enemy types mentioned by Rogers(2010) including patrollers, chasers, guards and shooters."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "It was also my first and only time peer programming, a technique I found was extremely useful. It allowed for us to work an optimised workflow together where through collaboration we ironed out any issues before they had chance toa rise and developed code faster than as individuals working on it alone or separately on different parts of the same system. For improvement I would say it may have been better to do it in-person rather than in discord call as it was sometimes frustrating not being able to point at where I was looking in the script but apart from that I would label our sessions extremely successfully and its a lot easier to jump into a discord call."
+        },
+        {
+          "t": "br"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "conclusion",
+      "content": [
+        {
+          "t": "text",
+          "v": "Conclusion"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In conclusion, we made a robust system using the peer programming process that has served the project well. We also completed it early in the project’s lifespan allowing us to focus a lot more on other mechanics. There are some things that could be improved upon, the code could be refactored, the enemy difficulty could be tweaked and scalability of difficulty added but for the most I am pretty happy with what was produced. Refactoring the code to use a parent class shouldn’t take long at all."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "references",
+      "content": [
+        {
+          "t": "text",
+          "v": "References"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "One Wheel Studio. (2020, June 16). The state pattern. "
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "link",
+          "href": "https://onewheelstudio.com/blog/2020/6/16/the-state-pattern",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://onewheelstudio.com/blog/2020/6/16/the-state-pattern"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Rogers, S. (2010). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Level up!: The guide to great video game design"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ]
+    }
+  ]
+}

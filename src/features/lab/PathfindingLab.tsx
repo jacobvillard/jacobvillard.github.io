@@ -28,7 +28,21 @@ interface Visual {
   clusterPath: number[];
 }
 
-const CLUSTER = 8;
+interface GridSize {
+  w: number;
+  h: number;
+}
+
+export interface PathfindingLabProps {
+  /** Cluster edge length for hierarchical A* (the original Unity project uses 10). */
+  clusterSize?: number;
+  /** Grid size on wide screens and on phones (< 640px), chosen once at mount. */
+  size?: { wide: GridSize; narrow: GridSize };
+  /** Hide the inline usage hint when the surrounding frame already explains it. */
+  compact?: boolean;
+}
+
+const DEFAULT_SIZE = { wide: { w: 40, h: 24 }, narrow: { w: 24, h: 16 } };
 const MEASURE_DEBOUNCE_MS = 250;
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 
@@ -41,11 +55,11 @@ function readToken(name: string, fallback: string) {
  * src/lib/pathfinding (shared with the loader); this component only owns
  * editing, animation and drawing. Every statistic shown is measured live.
  */
-export function PathfindingLab() {
+export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT_SIZE, compact = false }: PathfindingLabProps = {}) {
   const reduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [size] = useState(() => (typeof window !== "undefined" && window.innerWidth < 640 ? { w: 24, h: 16 } : { w: 40, h: 24 }));
+  const [size] = useState(() => (typeof window !== "undefined" && window.innerWidth < 640 ? sizes.narrow : sizes.wide));
   const [seed, setSeed] = useState(17);
   const initial = useMemo(() => generateScenario({ width: size.w, height: size.h, seed, wallDensity: 0.26 }), [seed, size]);
   const [grid, setGrid] = useState<Grid>(initial.grid);
@@ -70,7 +84,7 @@ export function PathfindingLab() {
     setGoal(initial.goal);
   }, [initial]);
 
-  const hierarchy: HierarchicalGraph = useMemo(() => buildHierarchy(grid, CLUSTER), [grid]);
+  const hierarchy: HierarchicalGraph = useMemo(() => buildHierarchy(grid, CLUSTER), [grid, CLUSTER]);
 
   /** Solves with both algorithms (for the comparison table) and animates the selected one. Timing is measured separately. */
   const run = useCallback(
@@ -244,7 +258,7 @@ export function PathfindingLab() {
     };
     drawRef.current = draw;
     draw();
-  }, [algorithm, goal, grid, hierarchy, progress, showClusters, start, visual]);
+  }, [CLUSTER, algorithm, goal, grid, hierarchy, progress, showClusters, start, visual]);
 
   // One ResizeObserver for the component's lifetime; it redraws with the latest state.
   useEffect(() => {
@@ -352,7 +366,9 @@ export function PathfindingLab() {
             Show clusters ({CLUSTER}×{CLUSTER}) & entrances
           </label>
         )}
-        <span className="text-faint">Drag on the grid to draw or erase walls · drag the white start or amber goal to move them</span>
+        {!compact && (
+          <span className="text-faint">Drag on the grid to draw or erase walls · drag the white start or amber goal to move them</span>
+        )}
       </div>
 
       <div ref={wrapRef} className="mt-4 w-full touch-none select-none">

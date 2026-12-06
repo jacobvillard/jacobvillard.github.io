@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { articles } from "@/content/articles";
-import { profile } from "@/content/profile";
+import { allWriting } from "@/content/writing";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeader } from "@/components/layout/SectionHeader";
+
+const writingCount = allWriting().length;
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
@@ -14,9 +16,12 @@ export function Writing() {
         label="Writing"
         title={<span id="writing-title">Technical writing and dev logs.</span>}
         aside={
-          <a href={profile.links.blog} target="_blank" rel="noopener noreferrer" className="link font-mono text-[0.8rem]">
-            Full dev blog on WordPress ↗
-          </a>
+          <Link to="/notes" className="btn">
+            All {writingCount} posts{" "}
+            <span className="arrow" aria-hidden>
+              →
+            </span>
+          </Link>
         }
       />
       <ul className="border-t hairline">
@@ -30,10 +35,15 @@ export function Writing() {
               </span>
               <span className="hidden shrink-0 gap-1.5 pt-1 lg:flex">
                 {a.tags.slice(0, 2).map((t) => (
-                  <span key={t} className="chip">{t}</span>
+                  <span key={t} className="chip">
+                    {t}
+                  </span>
                 ))}
               </span>
-              <span aria-hidden className="shrink-0 pt-1 font-mono text-faint transition-transform duration-base ease-out group-hover:translate-x-1 group-hover:text-signal">
+              <span
+                aria-hidden
+                className="shrink-0 pt-1 font-mono text-faint transition-transform duration-base ease-out group-hover:translate-x-1 group-hover:text-signal"
+              >
                 {a.external ? "↗" : "→"}
               </span>
             </>
@@ -42,9 +52,13 @@ export function Writing() {
           return (
             <Reveal as="li" key={a.slug} index={i}>
               {a.external ? (
-                <a href={a.href} target="_blank" rel="noopener noreferrer" className={cls}>{content}</a>
+                <a href={a.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                  {content}
+                </a>
               ) : (
-                <Link to={a.href} className={cls}>{content}</Link>
+                <Link to={a.href} className={cls}>
+                  {content}
+                </Link>
               )}
             </Reveal>
           );

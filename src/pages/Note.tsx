@@ -4,6 +4,8 @@ import { AStarLoader } from "@/components/loader/AStarLoader";
 import { Reveal } from "@/components/motion/Reveal";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { own } from "@/lib/own";
+import { BlockRenderer } from "@/components/content/BlockRenderer";
+import { importedPostLoaders, importedPosts } from "@/content/blog";
 import NotFound from "./NotFound";
 
 /**
@@ -22,7 +24,41 @@ interface NoteModule {
   meta: NoteMeta;
 }
 
+/** Posts imported from WordPress (scripts/import-wordpress.mjs), adapted to the note module shape. */
+const imported: Record<string, () => Promise<NoteModule>> = Object.fromEntries(
+  importedPosts.map((meta) => [
+    meta.slug,
+    async (): Promise<NoteModule> => {
+      const post = await importedPostLoaders[meta.slug]();
+      function Body() {
+        return (
+          <>
+            <BlockRenderer blocks={post.blocks} />
+            <p className="mt-16 border-t pt-6 font-mono text-[0.78rem] text-faint hairline">
+              Originally published on{" "}
+              <a href={post.source} target="_blank" rel="noopener noreferrer">
+                WordPress
+              </a>
+              , {formatNoteDate(post.date)}.
+            </p>
+          </>
+        );
+      }
+      return {
+        default: Body,
+        meta: {
+          title: meta.title,
+          date: meta.date,
+          summary: meta.summary,
+          tags: [meta.kind === "devlog" ? "Fallen Vestige dev log" : meta.kind === "design" ? "Design" : "Technical"],
+        },
+      };
+    },
+  ]),
+);
+
 const notes: Record<string, () => Promise<NoteModule>> = {
+  ...imported,
   "portfolio-v4": () => import("@/content/notes/portfolio-v4"),
   "portfolio-v3": () => import("@/content/notes/portfolio-v3"),
   "fps-demo": () => import("@/content/notes/fps-demo"),
@@ -35,7 +71,10 @@ const notes: Record<string, () => Promise<NoteModule>> = {
 function formatNoteDate(iso: string): string {
   const monthOnly = iso.length === 7;
   const date = new Date(monthOnly ? `${iso}-01` : iso);
-  return date.toLocaleDateString("en-GB", monthOnly ? { month: "long", year: "numeric" } : { day: "numeric", month: "long", year: "numeric" });
+  return date.toLocaleDateString(
+    "en-GB",
+    monthOnly ? { month: "long", year: "numeric" } : { day: "numeric", month: "long", year: "numeric" },
+  );
 }
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; mod: NoteModule };
@@ -86,7 +125,9 @@ function Note({ slug }: { slug: string }) {
   const { default: Body, meta } = state.mod;
   return (
     <article className="container pb-24 pt-[calc(var(--header-h)+3rem)] md:pt-[calc(var(--header-h)+5rem)]">
-      <Link to="/#writing" className="label hover:text-fg">← Writing</Link>
+      <Link to="/notes" className="label hover:text-fg">
+        ← All writing
+      </Link>
       <header className="mt-10 max-w-[52rem]">
         <p className="label">
           <time dateTime={meta.date}>{formatNoteDate(meta.date)}</time>
@@ -94,9 +135,13 @@ function Note({ slug }: { slug: string }) {
           {meta.tags.join(" · ")}
         </p>
         <h1 className="mt-5 text-display-lg">
-          <Reveal as="span" variant="mask" className="block">{meta.title}</Reveal>
+          <Reveal as="span" variant="mask" className="block">
+            {meta.title}
+          </Reveal>
         </h1>
-        <Reveal as="p" index={1} className="mt-5 text-xl leading-relaxed text-muted">{meta.summary}</Reveal>
+        <Reveal as="p" index={1} className="mt-5 text-xl leading-relaxed text-muted">
+          {meta.summary}
+        </Reveal>
       </header>
       <div className="prose-v4 mt-14">
         <Body />

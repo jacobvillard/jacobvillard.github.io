@@ -21,7 +21,13 @@ export const projects: Project[] = [
       "Optimised scenes of 20M+ triangles to 100+ FPS using LODs, occlusion and the Unity Profiler.",
       "Ran programming and project management across a six-month Agile schedule.",
     ],
-    media: { type: "youtube", src: "e6kSAcnKfjU", alt: "Fallen Vestige gameplay trailer" },
+    media: {
+      type: "youtube",
+      src: "e6kSAcnKfjU",
+      alt: "Fallen Vestige gameplay trailer",
+      poster: "/images/fallen-vestige-capsule.webp",
+      playLabel: "Launch trailer",
+    },
     links: [
       { label: "Steam", href: "https://store.steampowered.com/app/3517090/Fallen_Vestige/", kind: "store" },
       { label: "Source", href: "https://github.com/jacobvillard/FallenVestigeScripts", kind: "code" },
@@ -32,7 +38,8 @@ export const projects: Project[] = [
   {
     slug: "hierarchical-astar",
     title: "Hierarchical A* Pathfinding",
-    summary: "Cluster-level and node-level A* for enemy navigation in Unity, with custom editor tooling — and the algorithm behind this site's loader.",
+    summary:
+      "Cluster-level and node-level A* for enemy navigation in Unity, with custom editor tooling — and the algorithm behind this site's loader.",
     context: "University of Salford · Advanced Games Engine Programming",
     period: "2024",
     role: "Solo project",
@@ -45,9 +52,10 @@ export const projects: Project[] = [
       "Custom Unity editor tools for generating, visualising and debugging the navigation grid.",
     ],
     media: { type: "youtube", src: "fuYp80CRjw4", alt: "Hierarchical A* hide-and-seek demo" },
+    showcase: "astar",
     links: [
       { label: "Source", href: "https://github.com/jacobvillard/Astar", kind: "code" },
-      { label: "Write-up", href: "https://jacobvillard.wordpress.com/2024/06/17/an-a-pathfinding-project/", kind: "article" },
+      { label: "Write-up", href: "/notes/astar-pathfinding", kind: "article" },
       { label: "Play on itch.io", href: "https://darknerior.itch.io/a-hide-and-seek", kind: "site" },
     ],
     caseStudy: true,
@@ -89,6 +97,7 @@ export const projects: Project[] = [
       "Repository documented for AI-assisted development (AGENTS.md / CLAUDE.md).",
     ],
     media: { type: "diagram", src: "potion-pipeline", alt: "Diagram of the Potion Shop ingredient-to-potion pipeline" },
+    showcase: "potion",
     links: [{ label: "Source", href: "https://github.com/jacobvillard/PotionShop", kind: "code" }],
     caseStudy: true,
   },
@@ -108,10 +117,11 @@ export const projects: Project[] = [
       "Debug display tools for inspecting the grid state at runtime.",
     ],
     media: { type: "youtube", src: "7PDsUQXIJmA", alt: "Tetris inventory demo video" },
+    showcase: "inventory",
     links: [
       { label: "Source", href: "https://github.com/jacobvillard/InventorySystemV2", kind: "code" },
       { label: "Play on itch.io", href: "https://darknerior.itch.io/inventorysystem", kind: "site" },
-      { label: "Write-up", href: "https://jacobvillard.wordpress.com/2024/06/18/building-a-tetris-style-inventory-system-in-unity-a-journey/", kind: "article" },
+      { label: "Write-up", href: "/notes/tetris-inventory-journey", kind: "article" },
     ],
     caseStudy: true,
   },
@@ -127,7 +137,8 @@ export const archive: ArchiveProject[] = [
   {
     id: "in4-coursework",
     title: "IN4 Bootcamp Coursework",
-    description: "Unreal Engine 5 exercises from the Skills City bootcamp, alongside the Gobsmacked! final project: a port-forwarded multiplayer maze, a physics runner and an EOS lobby prototype.",
+    description:
+      "Unreal Engine 5 exercises from the Skills City bootcamp, alongside the Gobsmacked! final project: a port-forwarded multiplayer maze, a physics runner and an EOS lobby prototype.",
     year: "2025",
     category: "Unreal",
     tags: ["UE5", "Blueprints", "Networking"],

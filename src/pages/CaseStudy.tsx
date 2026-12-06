@@ -5,13 +5,18 @@ import { caseStudies, type CaseSection } from "@/content/caseStudies";
 import { Media } from "@/components/media/Media";
 import { Reveal } from "@/components/motion/Reveal";
 import { AStarLoader } from "@/components/loader/AStarLoader";
+import { ShowcaseFrame } from "@/components/showcase/ShowcaseFrame";
+import { showcases } from "@/content/showcases";
+import type { ShowcaseId } from "@/content/types";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { own } from "@/lib/own";
 import NotFound from "./NotFound";
 
-/** Interactive demos embedded in specific case studies (lazy: heavy and optional). */
-const demos: Record<string, ReturnType<typeof lazy>> = {
-  "tetris-inventory": lazy(() => import("@/features/inventory/InventoryDemo")),
+/** Interactive showcases, one chunk each: only the case study that shows one downloads it. */
+const showcaseComponents: Record<ShowcaseId, ReturnType<typeof lazy>> = {
+  astar: lazy(() => import("@/components/showcase/AstarShowcase")),
+  inventory: lazy(() => import("@/features/inventory/InventoryDemo")),
+  potion: lazy(() => import("@/features/potion/PotionShowcase")),
 };
 
 const NO_SECTIONS: CaseSection[] = [];
@@ -20,10 +25,9 @@ const NO_SECTIONS: CaseSection[] = [];
 function useActiveHeading(ids: string[]) {
   const [active, setActive] = useState(ids[0]);
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-30% 0px -65% 0px" },
-    );
+    const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), {
+      rootMargin: "-30% 0px -65% 0px",
+    });
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
@@ -53,7 +57,7 @@ function CaseStudy({ slug }: { slug: string }) {
 
   const index = projects.indexOf(project);
   const next = projects[(index + 1) % projects.length];
-  const Demo = own(demos, slug);
+  const Showcase = project.showcase ? showcaseComponents[project.showcase] : undefined;
 
   return (
     <article className="pt-[var(--header-h)]">
@@ -69,7 +73,9 @@ function CaseStudy({ slug }: { slug: string }) {
               <span className="text-signal">Case study {String(index + 1).padStart(2, "0")}</span> / {project.context}
             </Reveal>
             <h1 className="mt-5 text-display-xl">
-              <Reveal as="span" variant="mask" className="block">{project.title}</Reveal>
+              <Reveal as="span" variant="mask" className="block">
+                {project.title}
+              </Reveal>
             </h1>
             <Reveal as="p" index={2} className="mt-6 max-w-[44rem] text-xl leading-relaxed text-fg/80">
               {project.summary}
@@ -89,11 +95,17 @@ function CaseStudy({ slug }: { slug: string }) {
             <div className="border-t pt-3 hairline">
               <dt className="label">Links</dt>
               <dd className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                {project.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">
-                    {l.label} ↗
-                  </a>
-                ))}
+                {project.links.map((l) =>
+                  l.href.startsWith("/") ? (
+                    <Link key={l.href} to={l.href} className="link">
+                      {l.label} →
+                    </Link>
+                  ) : (
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">
+                      {l.label} ↗
+                    </a>
+                  ),
+                )}
               </dd>
             </div>
           </Reveal>
@@ -101,7 +113,21 @@ function CaseStudy({ slug }: { slug: string }) {
       </header>
 
       <Reveal variant="scale" className="container">
-        <Media media={project.media} className="border hairline" priority />
+        {Showcase && project.showcase ? (
+          <ShowcaseFrame info={showcases[project.showcase]} footage={project.media}>
+            <Suspense
+              fallback={
+                <div className="grid min-h-[24rem] place-items-center">
+                  <AStarLoader size="md" label="Loading showcase" />
+                </div>
+              }
+            >
+              <Showcase />
+            </Suspense>
+          </ShowcaseFrame>
+        ) : (
+          <Media media={project.media} className="border hairline" priority />
+        )}
       </Reveal>
 
       <div className="container grid gap-12 py-20 lg:grid-cols-12">
@@ -140,14 +166,6 @@ function CaseStudy({ slug }: { slug: string }) {
               {s.body}
             </section>
           ))}
-          {Demo && (
-            <section id="play" aria-labelledby="play-h">
-              <h2 id="play-h">Play with it</h2>
-              <Suspense fallback={<AStarLoader size="md" label="Loading demo" />}>
-                <Demo />
-              </Suspense>
-            </section>
-          )}
         </div>
       </div>
 
@@ -157,7 +175,10 @@ function CaseStudy({ slug }: { slug: string }) {
             <p className="label">Next case study</p>
             <p className="mt-3 text-display-lg transition-colors duration-base group-hover:text-signal">{next.title}</p>
           </div>
-          <span aria-hidden className="mb-3 font-mono text-2xl text-faint transition-transform duration-base ease-out group-hover:translate-x-2 group-hover:text-signal">
+          <span
+            aria-hidden
+            className="mb-3 font-mono text-2xl text-faint transition-transform duration-base ease-out group-hover:translate-x-2 group-hover:text-signal"
+          >
             →
           </span>
         </div>
