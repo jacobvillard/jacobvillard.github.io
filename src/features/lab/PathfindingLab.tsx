@@ -1,0 +1,414 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  buildHierarchy,
+  findGridPath,
+  findHierarchicalPath,
+  generateScenario,
+  Grid,
+  type HierarchicalGraph,
+  type Point,
+} from "@/lib/pathfinding";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { formatMs, medianTime } from "./measure";
+
+type Algorithm = "astar" | "hpa";
+type DragMode = "wall" | "erase" | "start" | "goal" | null;
+
+interface RunStats {
+  expanded: number;
+  cost: number | null;
+  /** Median search time; null until measured. */
+  ms: number | null;
+  clusterPathLength?: number;
+}
+
+interface Visual {
+  explored: Point[];
+  path: Point[];
+  clusterPath: number[];
+}
+
+const CLUSTER = 8;
+const MEASURE_DEBOUNCE_MS = 250;
+const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+
+function readToken(name: string, fallback: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+/**
+ * Interactive A* / hierarchical A* playground. Search logic lives in
+ * src/lib/pathfinding (shared with the loader); this component only owns
+ * editing, animation and drawing. Every statistic shown is measured live.
+ */
+export function PathfindingLab() {
+  const reduced = useReducedMotion();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [size] = useState(() => (typeof window !== "undefined" && window.innerWidth < 640 ? { w: 24, h: 16 } : { w: 40, h: 24 }));
+  const [seed, setSeed] = useState(17);
+  const initial = useMemo(() => generateScenario({ width: size.w, height: size.h, seed, wallDensity: 0.26 }), [seed, size]);
+  const [grid, setGrid] = useState<Grid>(initial.grid);
+  const [start, setStart] = useState<Point>(initial.start);
+  const [goal, setGoal] = useState<Point>(initial.goal);
+  const [algorithm, setAlgorithm] = useState<Algorithm>("astar");
+  const [showClusters, setShowClusters] = useState(true);
+  const [speed, setSpeed] = useState(60); // expansions per second ×10
+  const [visual, setVisual] = useState<Visual>({ explored: [], path: [], clusterPath: [] });
+  const [progress, setProgress] = useState(1); // 0..1 of animation
+  const [stats, setStats] = useState<Record<Algorithm, RunStats | null>>({ astar: null, hpa: null });
+  const [announcement, setAnnouncement] = useState("");
+  const drag = useRef<DragMode>(null);
+  const animation = useRef(0);
+  const drawRef = useRef<() => void>(() => {});
+  const palette = useRef<{ line: string; signal: string; amber: string; fg: string } | null>(null);
+
+  // Reset the editable map whenever a new seed is generated.
+  useEffect(() => {
+    setGrid(initial.grid.clone());
+    setStart(initial.start);
+    setGoal(initial.goal);
+  }, [initial]);
+
+  const hierarchy: HierarchicalGraph = useMemo(() => buildHierarchy(grid, CLUSTER), [grid]);
+
+  /** Solves with both algorithms (for the comparison table) and animates the selected one. Timing is measured separately. */
+  const run = useCallback(
+    (animate: boolean) => {
+      cancelAnimationFrame(animation.current);
+      const flat = findGridPath(grid, start, goal);
+      const hpa = findHierarchicalPath(hierarchy, start, goal);
+
+      setStats((previous) => ({
+        astar: { expanded: flat.expanded, cost: flat.path ? flat.cost : null, ms: previous.astar?.ms ?? null },
+        hpa: {
+          expanded: hpa.totalExpanded,
+          cost: hpa.path ? hpa.cost : null,
+          ms: previous.hpa?.ms ?? null,
+          clusterPathLength: hpa.clusterPath.length,
+        },
+      }));
+
+      // HPA* exposes counts but not a per-node order, so for it we animate the path only.
+      const explored = algorithm === "astar" ? flat.explored : [];
+      const path = (algorithm === "astar" ? flat.path : hpa.path) ?? [];
+      setVisual({ explored, path, clusterPath: algorithm === "hpa" ? hpa.clusterPath : [] });
+      setAnnouncement(
+        path.length
+          ? `${algorithm === "astar" ? "A*" : "Hierarchical A*"} found a path of ${path.length - 1} steps, expanding ${algorithm === "astar" ? flat.expanded : hpa.totalExpanded} nodes.`
+          : "No path: the goal is unreachable.",
+      );
+
+      if (!animate || reduced) {
+        setProgress(1);
+        return;
+      }
+      const total = explored.length + path.length;
+      const perSecond = speed * 10;
+      const startedAt = performance.now();
+      setProgress(0);
+      const step = (now: number) => {
+        const done = Math.min(1, ((now - startedAt) / 1000) * (perSecond / Math.max(1, total)));
+        setProgress(done);
+        if (done < 1) animation.current = requestAnimationFrame(step);
+      };
+      animation.current = requestAnimationFrame(step);
+    },
+    [algorithm, goal, grid, hierarchy, reduced, speed, start],
+  );
+
+  // Re-solve instantly whenever the map or the algorithm changes.
+  useEffect(() => {
+    run(false);
+  }, [grid, start, goal, algorithm]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Timing runs each search 25 times, so measure only once the map has stopped changing
+  // (not on every wall cell painted during a drag).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const flatMs = medianTime(() => findGridPath(grid, start, goal));
+      const hpaMs = medianTime(() => findHierarchicalPath(hierarchy, start, goal));
+      setStats((previous) => ({
+        astar: previous.astar && { ...previous.astar, ms: flatMs },
+        hpa: previous.hpa && { ...previous.hpa, ms: hpaMs },
+      }));
+    }, MEASURE_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [grid, start, goal, hierarchy]);
+
+  useEffect(() => () => cancelAnimationFrame(animation.current), []);
+
+  // ---- drawing -------------------------------------------------------------------
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const draw = () => {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = wrap.clientWidth;
+      const cell = width / grid.width;
+      const height = cell * grid.height;
+      // Only touch the backing store when the size changes (assigning it clears and reallocates).
+      const backingWidth = Math.round(width * dpr);
+      const backingHeight = Math.round(height * dpr);
+      if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+        canvas.width = backingWidth;
+        canvas.height = backingHeight;
+        canvas.style.height = `${height}px`;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      // Read colour tokens at the start/end of an animation, not on every frame.
+      if (palette.current === null || progress === 0 || progress >= 1) {
+        palette.current = {
+          line: readToken("--line", "233 235 230"),
+          signal: readToken("--signal", "93 242 162"),
+          amber: readToken("--path", "242 184 75"),
+          fg: readToken("--fg", "232 234 228"),
+        };
+      }
+      const { line, signal, amber, fg } = palette.current;
+      const gap = Math.max(1, cell * 0.08);
+      const rect = (x: number, y: number) => [x * cell + gap / 2, y * cell + gap / 2, cell - gap, cell - gap] as const;
+
+      for (let y = 0; y < grid.height; y++) {
+        for (let x = 0; x < grid.width; x++) {
+          ctx.fillStyle = grid.isWalkable(x, y) ? `rgb(${line} / 0.04)` : `rgb(${line} / 0.34)`;
+          ctx.fillRect(...rect(x, y));
+        }
+      }
+
+      // Highlight clusters on the abstract route (HPA*).
+      if (algorithm === "hpa" && showClusters) {
+        for (const id of visual.clusterPath) {
+          const c = hierarchy.clusters[id];
+          ctx.fillStyle = `rgb(${amber} / 0.06)`;
+          ctx.fillRect(c.x0 * cell, c.y0 * cell, (c.x1 - c.x0 + 1) * cell, (c.y1 - c.y0 + 1) * cell);
+        }
+        ctx.strokeStyle = `rgb(${line} / 0.18)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = CLUSTER; x < grid.width; x += CLUSTER) {
+          ctx.moveTo(x * cell, 0);
+          ctx.lineTo(x * cell, height);
+        }
+        for (let y = CLUSTER; y < grid.height; y += CLUSTER) {
+          ctx.moveTo(0, y * cell);
+          ctx.lineTo(width, y * cell);
+        }
+        ctx.stroke();
+        ctx.fillStyle = `rgb(${signal} / 0.7)`;
+        for (const e of hierarchy.entrances) {
+          const r = Math.max(1.5, cell * 0.14);
+          ctx.fillRect(e.point.x * cell + cell / 2 - r, e.point.y * cell + cell / 2 - r, r * 2, r * 2);
+        }
+      }
+
+      // Animated search: explored cells first, then the path.
+      const total = visual.explored.length + visual.path.length;
+      const shown = Math.floor(progress * total);
+      const exploredShown = Math.min(shown, visual.explored.length);
+      for (let i = 0; i < exploredShown; i++) {
+        const p = visual.explored[i];
+        const fresh = exploredShown - i < 12 && progress < 1;
+        ctx.fillStyle = `rgb(${signal} / ${fresh ? 0.45 : 0.16})`;
+        ctx.fillRect(...rect(p.x, p.y));
+      }
+      const pathShown = Math.max(0, shown - visual.explored.length);
+      if (pathShown > 1 || progress >= 1) {
+        const count = progress >= 1 ? visual.path.length : pathShown;
+        ctx.fillStyle = `rgb(${amber} / 0.85)`;
+        for (let i = 0; i < count; i++) ctx.fillRect(...rect(visual.path[i].x, visual.path[i].y));
+        ctx.strokeStyle = `rgb(${amber})`;
+        ctx.lineWidth = Math.max(1, cell * 0.08);
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const p = visual.path[i];
+          const cx = p.x * cell + cell / 2;
+          const cy = p.y * cell + cell / 2;
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `rgb(${fg})`;
+      ctx.fillRect(...rect(start.x, start.y));
+      ctx.strokeStyle = `rgb(${amber})`;
+      ctx.lineWidth = 2;
+      const [gx, gy, gw, gh] = rect(goal.x, goal.y);
+      ctx.strokeRect(gx + 1, gy + 1, gw - 2, gh - 2);
+    };
+    drawRef.current = draw;
+    draw();
+  }, [algorithm, goal, grid, hierarchy, progress, showClusters, start, visual]);
+
+  // One ResizeObserver for the component's lifetime; it redraws with the latest state.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const observer = new ResizeObserver(() => drawRef.current());
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
+
+  // ---- editing ---------------------------------------------------------------------
+  const cellFromEvent = (event: ReactPointerEvent<HTMLCanvasElement>): Point | null => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.floor(((event.clientX - rect.left) / rect.width) * grid.width);
+    const y = Math.floor(((event.clientY - rect.top) / rect.height) * grid.height);
+    return grid.inBounds(x, y) ? { x, y } : null;
+  };
+
+  const applyDrag = (p: Point) => {
+    const mode = drag.current;
+    if (mode === "start" && grid.isWalkable(p.x, p.y) && !same(p, goal)) setStart(p);
+    else if (mode === "goal" && grid.isWalkable(p.x, p.y) && !same(p, start)) setGoal(p);
+    else if ((mode === "wall" || mode === "erase") && !same(p, start) && !same(p, goal)) {
+      const wantWall = mode === "wall";
+      if (grid.isWalkable(p.x, p.y) === wantWall) {
+        setGrid((g) => {
+          const next = g.clone();
+          next.setWall(p.x, p.y, wantWall);
+          return next;
+        });
+      }
+    }
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const p = cellFromEvent(event);
+    if (!p) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = same(p, start) ? "start" : same(p, goal) ? "goal" : grid.isWalkable(p.x, p.y) ? "wall" : "erase";
+    applyDrag(p);
+  };
+  const onPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (!drag.current) return;
+    const p = cellFromEvent(event);
+    if (p) applyDrag(p);
+  };
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
+  const clearWalls = () => setGrid(new Grid(grid.width, grid.height));
+
+  const active = stats[algorithm];
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4 hairline">
+        <div role="radiogroup" aria-label="Algorithm" className="flex gap-1">
+          {(["astar", "hpa"] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="radio"
+              aria-checked={algorithm === a}
+              onClick={() => setAlgorithm(a)}
+              className={`btn h-8 px-3 text-[0.72rem] ${algorithm === a ? "border-fg bg-fg text-ink" : "text-muted"}`}
+            >
+              {a === "astar" ? "A*" : "Hierarchical A*"}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-primary h-8 px-3 text-[0.72rem]" onClick={() => run(true)}>
+            ▶ Animate search
+          </button>
+          <button type="button" className="btn h-8 px-3 text-[0.72rem]" onClick={() => setSeed((s) => s + 1)}>
+            New map
+          </button>
+          <button type="button" className="btn h-8 px-3 text-[0.72rem]" onClick={clearWalls}>
+            Clear walls
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[0.72rem] text-muted">
+        <label className="flex items-center gap-2">
+          Speed
+          <input
+            type="range"
+            min={10}
+            max={200}
+            value={speed}
+            onChange={(e) => setSpeed(Number(e.target.value))}
+            className="w-28 accent-[rgb(var(--signal))]"
+            aria-label="Animation speed"
+          />
+        </label>
+        {algorithm === "hpa" && (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={showClusters}
+              onChange={(e) => setShowClusters(e.target.checked)}
+              className="accent-[rgb(var(--signal))]"
+            />
+            Show clusters ({CLUSTER}×{CLUSTER}) & entrances
+          </label>
+        )}
+        <span className="text-faint">Drag on the grid to draw or erase walls · drag the white start or amber goal to move them</span>
+      </div>
+
+      <div ref={wrapRef} className="mt-4 w-full touch-none select-none">
+        <canvas
+          ref={canvasRef}
+          className="block w-full cursor-crosshair"
+          role="img"
+          aria-label={`Pathfinding grid, ${grid.width} by ${grid.height} cells. ${announcement}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+
+      <div className="mt-6 grid gap-px border hairline bg-line/10 sm:grid-cols-2">
+        {(["astar", "hpa"] as const).map((a) => {
+          const s = stats[a];
+          return (
+            <div key={a} className={`bg-ink p-5 ${algorithm === a ? "" : "opacity-70"}`}>
+              <p className="label mb-3">{a === "astar" ? "A* (flat)" : `Hierarchical A* · ${CLUSTER}×${CLUSTER} clusters`}</p>
+              {s ? (
+                <dl className="grid grid-cols-3 gap-3 font-mono text-sm">
+                  <div>
+                    <dt className="text-[0.68rem] text-faint">expanded</dt>
+                    <dd className="text-fg">{s.expanded}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[0.68rem] text-faint">path cost</dt>
+                    <dd className="text-fg">{s.cost ?? "no path"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[0.68rem] text-faint">median time</dt>
+                    <dd className="text-fg">{s.ms === null ? "measuring…" : formatMs(s.ms)}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="text-sm text-muted">—</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-faint">
+        Times are the median of 25 runs measured with <code>performance.now()</code> in your browser just now; hierarchical figures exclude
+        the one-off cluster precomputation ({hierarchy.buildExpanded} node expansions), which a game amortises across every query.
+        {active && stats.astar?.cost != null && stats.hpa?.cost != null && stats.hpa.cost > stats.astar.cost && (
+          <>
+            {" "}
+            On this map the hierarchical path is {stats.hpa.cost - stats.astar.cost} steps longer than optimal, the known HPA* trade-off.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}

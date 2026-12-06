@@ -1,54 +1,94 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import BlogPost from './components/BlogPost';
-import TetrisInventory from './pages/TetrisInventory';
-import FpsDemo from './pages/FpsDemo';
-import AStar from './pages/AStar';
-import Portfolio from './pages/Portfolio';
-import FallenVestige from './pages/FallenVestige';
-import AccessibilityDissertation from './pages/AccessibilityDissertation';
-import ChessGame from './pages/ChessGame';
-// @ts-ignore
-import Imager from './pages/Imager';
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { ErrorBoundary } from "@/components/layout/ErrorBoundary";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { AStarLoader } from "@/components/loader/AStarLoader";
+import { Terminal } from "@/features/terminal";
+import { own } from "@/lib/own";
+import Home from "@/pages/Home";
 
+// Route-level code splitting: only the homepage ships in the entry chunk.
+const CaseStudy = lazy(() => import("@/pages/CaseStudy"));
+const Archive = lazy(() => import("@/pages/Archive"));
+const Note = lazy(() => import("@/pages/Note"));
+const PathfindingLab = lazy(() => import("@/pages/PathfindingLab"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
-const queryClient = new QueryClient();
+/** Old v3 blog URLs → their v4 homes, so existing links keep working. */
+const legacyRedirects: Record<string, string> = {
+  TetrisInventory: "/work/tetris-inventory",
+  AStar: "/work/hierarchical-astar",
+  FallenVestige: "/work/fallen-vestige",
+  FpsDemo: "/notes/fps-demo",
+  Portfolio: "/notes/portfolio-v3",
+  AccessibilityDissertation: "/notes/accessibility-dissertation",
+  ChessGame: "/notes/crazy-chess",
+  Imager: "/notes/imager",
+  EmuWar: "/work/archive",
+};
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/" element={<Index />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="/blog/TetrisInventory" element={<TetrisInventory />} />
-          <Route path="/blog/FpsDemo" element={<FpsDemo />} />
-          <Route path="/blog/AStar" element={<AStar />} />
-          <Route path="/blog/Portfolio" element={<Portfolio />} />
-          <Route path="/blog/FallenVestige" element={<FallenVestige />} />
-          <Route path="/blog/AccessibilityDissertation" element={<AccessibilityDissertation />} />
-          <Route path="/blog/ChessGame" element={<ChessGame />} />
-          <Route path="/blog/Imager" element={<Imager />} />
-          
-          <Route path="*" element={<NotFound />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="/404" element={<NotFound />} />
-            {/* Catch-all route for 404 */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+/** Error boundary that resets on navigation, so one broken page doesn't break the next. */
+function PageBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary key={pathname}>{children}</ErrorBoundary>;
+}
 
+function LegacyBlogRedirect() {
+  const slug = useLocation().pathname.split("/")[2] ?? "";
+  return <Navigate to={own(legacyRedirects, slug) ?? "/#writing"} replace />;
+}
 
+/** Scroll to top on route change, or to the #hash target if present. */
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1));
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+  }, [pathname, hash]);
+  return null;
+}
 
-export default App;
+function RouteFallback() {
+  return (
+    <div className="grid min-h-[70vh] place-items-center pt-[var(--header-h)]">
+      <AStarLoader size="md" label="Loading page" />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <a
+        href="#main"
+        className="sr-only z-[60] bg-fg px-4 py-2 font-mono text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <ScrollManager />
+      <SiteHeader />
+      <main id="main">
+        <PageBoundary>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/work/archive" element={<Archive />} />
+              <Route path="/work/:slug" element={<CaseStudy />} />
+              <Route path="/notes/:slug" element={<Note />} />
+              <Route path="/lab/pathfinding" element={<PathfindingLab />} />
+              <Route path="/blog/*" element={<LegacyBlogRedirect />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </PageBoundary>
+      </main>
+      <SiteFooter />
+      <Terminal />
+    </BrowserRouter>
+  );
+}

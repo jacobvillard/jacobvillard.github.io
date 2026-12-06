@@ -1,86 +1,199 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Dark theme design system */
+/* ---------------------------------------------------------------------------
+   Design tokens (v4). Colours are RGB triplets so Tailwind can apply alpha.
+   Accent use is deliberately rare: `signal` marks interactive/active state,
+   `path` is reserved for the A* route and the "current" highlight.
+--------------------------------------------------------------------------- */
 @layer base {
   :root {
-    --background: 218 23% 8%;
-    --foreground: 210 40% 98%;
+    --ink: 10 11 10;
+    --surface: 17 19 17;
+    --raised: 24 27 24;
+    --line: 233 235 230;
+    --fg: 232 234 228;
+    --muted: 160 166 157;
+    --faint: 112 118 110;
+    --signal: 93 242 162;
+    --path: 242 184 75;
+    --danger: 255 120 110;
 
-    --card: 220 23% 12%;
-    --card-foreground: 210 40% 98%;
+    /* Motion tokens: every animation in the site uses these. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 180ms;
+    --dur-base: 320ms;
+    --dur-slow: 640ms;
+    --dur-reveal: 900ms;
+    --shift: 18px;
+    --header-h: 64px;
 
-    --popover: 220 23% 12%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 142 70% 45%;
-    --primary-foreground: 220 23% 8%;
-
-    --secondary: 220 14% 20%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 220 14% 15%;
-    --muted-foreground: 217 10% 64%;
-
-    --accent: 180 100% 50%;
-    --accent-foreground: 220 23% 8%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 220 14% 20%;
-    --input: 220 14% 20%;
-    --ring: 142 70% 45%;
-
-    --radius: 0.5rem;
+    color-scheme: dark;
   }
 
-  * {
-    @apply border-border;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-ink text-fg font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(var(--signal) / 0.25);
+    color: rgb(var(--fg));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--signal));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-sans font-semibold text-fg;
+    font-stretch: 92%;
+  }
+
+  code, kbd, samp, pre {
+    @apply font-mono;
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+@layer components {
+  /* Mono label used for section indices and metadata. */
+  .label {
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.14em] text-muted;
+  }
+
+  .hairline {
+    border-color: rgb(var(--line) / 0.09);
+  }
+
+  /* Text link with an animated underline. */
+  .link {
+    @apply text-fg;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-base) var(--ease-out), color var(--dur-fast);
+    text-decoration: none;
+  }
+  .link:hover {
+    color: rgb(var(--signal));
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+
+  /* Buttons: flat, square-ish, mono. */
+  .btn {
+    @apply inline-flex items-center gap-2 font-mono text-[0.8rem] tracking-wide px-4 h-10 border whitespace-nowrap select-none;
+    border-color: rgb(var(--line) / 0.16);
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+  }
+  .btn:hover { border-color: rgb(var(--line) / 0.4); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    @apply text-ink;
+    background: rgb(var(--fg));
+    border-color: rgb(var(--fg));
+  }
+  .btn-primary:hover { background: rgb(var(--signal)); border-color: rgb(var(--signal)); }
+  .btn .arrow { transition: transform var(--dur-base) var(--ease-out); }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .chip {
+    @apply inline-flex items-center font-mono text-[0.7rem] px-2 h-6 text-muted border;
+    border-color: rgb(var(--line) / 0.12);
+  }
+
+  /* Long-form article/case-study typography. */
+  .prose-v4 {
+    @apply text-[1.02rem] leading-[1.75] text-fg/85 max-w-prose;
+  }
+  .prose-v4 > * + * { margin-top: 1.1em; }
+  .prose-v4 h2 { @apply text-display-md mt-16 mb-4 text-fg; }
+  .prose-v4 h3 { @apply text-lg mt-10 mb-2 text-fg; }
+  .prose-v4 a { @apply link; }
+  .prose-v4 strong { @apply text-fg font-semibold; }
+  .prose-v4 ul { @apply list-none pl-0; }
+  .prose-v4 ul > li { @apply relative pl-5; }
+  .prose-v4 ul > li + li { margin-top: 0.45em; }
+  .prose-v4 ul > li::before {
+    content: "";
+    @apply absolute left-0 top-[0.8em] w-2 h-px bg-muted;
+  }
+  .prose-v4 ol { @apply list-decimal pl-5; }
+  .prose-v4 :not(pre) > code {
+    @apply text-[0.88em] px-1 py-0.5 bg-raised text-fg;
+  }
+  .prose-v4 img { @apply w-full border hairline; }
+  .prose-v4 figcaption { @apply label normal-case tracking-normal mt-2; }
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-muted;
+/* ---------------------------------------------------------------------------
+   Reveal system (see src/components/motion/Reveal.tsx).
+   Content is visible by default. Only when JS has confirmed motion is allowed
+   (html.motion-ok) do elements start hidden and animate in, so content stays
+   readable if JS fails or reduced motion is requested.
+--------------------------------------------------------------------------- */
+.motion-ok [data-reveal] {
+  transition-property: opacity, transform, clip-path;
+  transition-duration: var(--dur-reveal);
+  transition-timing-function: var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.motion-ok [data-reveal="up"]:not(.is-in) { opacity: 0; transform: translateY(var(--shift)); }
+.motion-ok [data-reveal="fade"]:not(.is-in) { opacity: 0; }
+.motion-ok [data-reveal="left"]:not(.is-in) { opacity: 0; transform: translateX(calc(var(--shift) * -1)); }
+.reveal-mask { display: block; }
+.motion-ok .reveal-mask {
+  transition: clip-path var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.motion-ok [data-reveal="mask"]:not(.is-in) > .reveal-mask { clip-path: inset(0 0 100% 0); transform: translateY(0.25em); }
+.motion-ok [data-reveal="mask"].is-in > .reveal-mask { clip-path: inset(0 0 -0.2em 0); }
+.motion-ok [data-reveal="scale"]:not(.is-in) { opacity: 0; transform: scale(0.97); }
+/* Vertical connector lines that draw themselves (timelines). */
+.motion-ok [data-reveal="draw-y"] { transform-origin: top; }
+.motion-ok [data-reveal="draw-y"]:not(.is-in) { transform: scaleY(0); }
+.motion-ok [data-reveal="draw-x"] { transform-origin: left; }
+.motion-ok [data-reveal="draw-x"]:not(.is-in) { transform: scaleX(0); }
+
+/* Hero entrance: runs once when the app mounts (after the boot screen). */
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+.motion-ok .hero-in { animation: hero-fade-up 1s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+.motion-ok .hero-line > span { animation: hero-rise 1.1s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+
+/* Restrained 3D depth on project media (see useTilt). */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--dur-slow) var(--ease-out);
+  will-change: transform;
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-primary rounded-full;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary/80;
-}
-
-/* Terminal styles */
-.terminal-window {
-  background: linear-gradient(145deg, #1a1b26, #16161e);
-  border: 1px solid rgba(0, 255, 136, 0.3);
-}
-
-.project-card {
-  background: linear-gradient(145deg, #1e1e2e, #1a1b26);
-  border: 1px solid rgba(0, 255, 136, 0.2);
-  transition: all 0.3s ease;
-}
-
-.project-card:hover {
-  border-color: rgba(0, 255, 136, 0.6);
-  transform: translateY(-4px);
-  box-shadow: 0 10px 40px rgba(0, 255, 136, 0.1);
-}
-
-.glow-text {
-  text-shadow: 0 0 10px currentColor;
-}
+/* Thin scrollbar that matches the palette. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line) / 0.2) transparent; }
