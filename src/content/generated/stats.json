@@ -1,0 +1,45 @@
+{
+  "fetchedAt": "2026-12-06",
+  "youtrack": {
+    "issues": 377,
+    "resolved": 351,
+    "reportedByMe": 135,
+    "assignedToMe": 184,
+    "resolvedAssignedToMe": 180,
+    "sprints": 19,
+    "first": "2024-09-16",
+    "last": "2025-06-04"
+  },
+  "github": {
+    "publicRepos": 22,
+    "ownRepos": 20,
+    "commits": 524,
+    "languages": [
+      {
+        "name": "C#",
+        "share": 41
+      },
+      {
+        "name": "C++",
+        "share": 32.7
+      },
+      {
+        "name": "ShaderLab",
+        "share": 14.2
+      },
+      {
+        "name": "TypeScript",
+        "share": 5.3
+      },
+      {
+        "name": "C",
+        "share": 4.5
+      },
+      {
+        "name": "Other",
+        "share": 2.2
+      }
+    ],
+    "since": "2024-09-24"
+  }
+}

@@ -1,25 +1,84 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dev Portfolio | Games Programmer!</title>
-    <meta name="description" content="Interactive developer portfolio showcasing projects and skills" />
-    <meta name="author" content="Developer" />
-    
-    <!-- JetBrains Mono Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <title>Jacob Villard — Games Programmer</title>
+    <meta name="description" content="Jacob Villard — games programmer working in Unity and C#, with Unreal Engine 5 and C++. First-Class Games Design & Production graduate, currently a Software QA Tester at Light & Wonder." />
+    <meta name="author" content="Jacob Villard" />
+    <meta name="theme-color" content="#0a0b0a" />
+    <link rel="canonical" href="https://jacobvillard.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" />
 
-    <meta property="og:title" content="Dev Portfolio | Systems Programmer" />
-    <meta property="og:description" content="Interactive developer portfolio showcasing projects and skills" />
     <meta property="og:type" content="website" />
-    
+    <meta property="og:url" content="https://jacobvillard.com/" />
+    <meta property="og:title" content="Jacob Villard — Games Programmer" />
+    <meta property="og:description" content="Unity & C# games programmer. Case studies, an interactive A* pathfinding lab and four versions of this portfolio." />
+    <meta property="og:image" content="https://jacobvillard.com/images/versions/v4.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <!-- Critical boot-screen styles: render before any JS or the Tailwind bundle loads. -->
+    <style>
+      html { background: #0a0b0a; color: #e8eae4; color-scheme: dark; }
+      body { margin: 0; }
+      #boot {
+        position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+        background: #0a0b0a; font-family: "JetBrains Mono", ui-monospace, monospace;
+        transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 600ms;
+      }
+      #boot.boot-done { opacity: 0; visibility: hidden; pointer-events: none; }
+      #boot.boot-done .boot-inner { transform: scale(0.985); }
+      .boot-inner { width: min(560px, 86vw); transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1); }
+      .boot-head { display: flex; justify-content: space-between; gap: 1rem; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a0a69d; margin-bottom: 14px; }
+      .boot-head b { color: #e8eae4; font-weight: 500; }
+      #boot-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+      .boot-status { margin-top: 14px; display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a0a69d; }
+      .boot-status i { font-style: normal; color: rgb(93 242 162); }
+      .boot-fallback { margin-top: 24px; font-size: 12px; line-height: 1.7; color: #a0a69d; display: none; }
+      .boot-fallback a { color: #e8eae4; }
+      #boot.boot-error .boot-fallback { display: block; }
+      @media (prefers-reduced-motion: reduce) { #boot, .boot-inner { transition: none; } }
+    </style>
   </head>
 
   <body>
+    <!-- Signature boot screen. A real A* search runs on the canvas while the app loads (see src/main.tsx). -->
+    <div id="boot" role="status" aria-live="polite" aria-label="Loading Jacob Villard's portfolio">
+      <div class="boot-inner">
+        <div class="boot-head"><b>Jacob Villard</b><span>Games Programmer</span></div>
+        <canvas id="boot-canvas" aria-hidden="true"></canvas>
+        <div class="boot-status"><span id="boot-status">Initialising</span><i id="boot-version">v4.0.0</i></div>
+        <div class="boot-fallback">
+          <p id="boot-error-text">This is taking longer than expected.</p>
+          <p>
+            <a href="/">Reload</a> · <a href="/resume.pdf">CV (PDF)</a> ·
+            <a href="https://github.com/jacobvillard">GitHub</a> ·
+            <a href="https://linkedin.com/in/jacobvillard">LinkedIn</a> ·
+            <a href="mailto:jacobvillard@gmail.com">Email</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <style>#boot { display: none; }</style>
+      <main style="max-width: 640px; margin: 10vh auto; padding: 0 24px; font-family: system-ui, sans-serif; line-height: 1.6; color: #e8eae4">
+        <h1 style="margin: 0">Jacob Villard</h1>
+        <p>Games programmer (Unity &amp; C#, Unreal Engine 5 &amp; C++). Software QA Tester at Light &amp; Wonder. BSc (Hons) Games Design &amp; Production, First-Class, University of Salford.</p>
+        <p>This site is interactive and needs JavaScript. Meanwhile:
+          <a style="color: #5df2a2" href="/resume.pdf">CV (PDF)</a> ·
+          <a style="color: #5df2a2" href="https://github.com/jacobvillard">GitHub</a> ·
+          <a style="color: #5df2a2" href="https://linkedin.com/in/jacobvillard">LinkedIn</a> ·
+          <a style="color: #5df2a2" href="mailto:jacobvillard@gmail.com">jacobvillard@gmail.com</a>
+        </p>
+      </main>
+    </noscript>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

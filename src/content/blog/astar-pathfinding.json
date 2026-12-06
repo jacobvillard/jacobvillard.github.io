@@ -1,0 +1,233 @@
+{
+  "slug": "astar-pathfinding",
+  "title": "An A* Pathfinding Project",
+  "date": "2024-06-17",
+  "source": "https://jacobvillard.wordpress.com/2024/06/17/an-a-pathfinding-project/",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-8.webp",
+      "alt": "",
+      "width": 959,
+      "height": 520
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Lets go over how it works then I showcase cool graphics I made in powerpoint."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The core game loop was hide and seek, heres the designs:"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-9.webp",
+      "alt": "",
+      "width": 940,
+      "height": 436
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-10.webp",
+      "alt": "",
+      "width": 395,
+      "height": 910
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-11.webp",
+      "alt": "",
+      "width": 1234,
+      "height": 477
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Okay now how it works:"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-12.webp",
+      "alt": "",
+      "width": 498,
+      "height": 490
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-14.webp",
+      "alt": "",
+      "width": 499,
+      "height": 494
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-15.webp",
+      "alt": "",
+      "width": 472,
+      "height": 469
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "We assign costs and then a find a route to the destiantion. Most cost efficient way of finding paths(apart from a navmesh)"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The enemies in the game walk around randomly but double each wave so you have to avoid their pov"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-16.webp",
+      "alt": "",
+      "width": 588,
+      "height": 467
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-17.webp",
+      "alt": "",
+      "width": 608,
+      "height": 428
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-18.webp",
+      "alt": "",
+      "width": 940,
+      "height": 329
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I made it work"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-19.webp",
+      "alt": "",
+      "width": 940,
+      "height": 504
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I made a level"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-20.webp",
+      "alt": "",
+      "width": 732,
+      "height": 365
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/astar-pathfinding/image-21.webp",
+      "alt": "",
+      "width": 940,
+      "height": 364
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I optimised it with Hierarchical Pathfinding A*, A *ception"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Download"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "link",
+          "href": "https://darknerior.itch.io/a-hide-and-seek",
+          "c": [
+            {
+              "t": "text",
+              "v": "Download Link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Further Reading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/06/agep-3.docx",
+      "label": "agep-3"
+    }
+  ]
+}

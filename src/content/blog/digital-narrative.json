@@ -1,0 +1,40 @@
+{
+  "slug": "digital-narrative",
+  "title": "Digital Narrative Project",
+  "date": "2024-06-18",
+  "source": "https://jacobvillard.wordpress.com/2024/06/18/digital-narrative-project/",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "/images/blog/digital-narrative/image-7.webp",
+      "alt": "",
+      "width": 940,
+      "height": 528
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "This was my highest graded group project as of yet, it was very much a written project although it did involve the creation of a narrative prototype, this was split equally between us and I made a guild hall for the project. (yes I also made the storyboard in paint with a mouse)"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/06/curse_bonds_documentation.docx",
+      "label": "curse_bonds_documentation"
+    },
+    {
+      "type": "youtube",
+      "id": "MZrzeYlejiw",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "The environment I made"
+        }
+      ]
+    }
+  ]
+}

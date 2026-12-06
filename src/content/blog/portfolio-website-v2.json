@@ -1,0 +1,326 @@
+{
+  "slug": "portfolio-website-v2",
+  "title": "Creating a Portfolio Website",
+  "date": "2024-12-02",
+  "source": "https://jacobvillard.wordpress.com/2024/12/02/creating-a-portfolio-website/",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "/images/blog/portfolio-website-v2/image-1.webp",
+      "alt": "",
+      "width": 655,
+      "height": 611
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "What this project was about"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": "?"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "This project was created for as part of my creative’s portfolio module, the idea behind it can acts as both a website to showcase my work and be show my ability to develop a website. It should show who I am but also stand out from the crowd."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "What this project showcases?"
+            }
+          ]
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "It showcases my ability to work in HTML, CSS and JavaScript which are three things I rarely use. This project shows I can translate my workflows into languages I have less experience in. It also shows my ability to create good UX experience that can be hosted on the web. The idea of developing a static site using various programming languages stood out as good way to convey programming skills. It includes a project page – short and direct, career page, skills page and a command line interface as it I originally started work on that and decided to keep the implementation."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "2KnXH0vRgRo",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Development:"
+            }
+          ]
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "Objective: To develop a visually appealing functional website hosted on a website that showcases my programming skills."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Day 1: Develop the index page in html/CSS for the home page including the following sections: Projects, Work exp, about/skills and a command line interface."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 2: Code CLI functionality as an interactive for website visitors"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 3: Write up work exp and about sections"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 4: Write up project sections"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 5: Release the code as a static website on GitHub pages"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 6: Testing and feedback on portfolio"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Day 7: Refinements from feedback"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "After completing the portfolio I will continue to develop, update and maintain it."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The website was created with 3 main components:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "index.html – The contents of the file"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "styles.css – The styling of everything contained within the index file"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "script.js – Contains the functionality related to the command line interface and selecting different content from the navigational buttons."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "As the portfolio was static, I decided to host it using GitHub pages due to previous experience launching static websites with this host. In terms of layout, design and content I took inspiration from the following Ori Lazar’s portfolio at "
+        },
+        {
+          "t": "link",
+          "href": "https://bit.ly/3QmFVCC",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://bit.ly/3QmFVCC"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " featured in "
+        },
+        {
+          "t": "link",
+          "href": "https://youtu.be/gh_uqsNakZc?si=gRuNtER3gbQBJwF5",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://youtu.be/gh_uqsNakZc?si=gRuNtER3gbQBJwF5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Within the project section there is a class called projects with css styling to format in a neat and uniform way. At the top is the title, below that is a short description about the project, followed by a video showcasing the project in an appealing way that conveys it instantly. At the bottom of the project there is a couple links that will take the viewer to relevant places such as the development process, the source code and playing/downloading the project."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The career and skills content sections were simple in consisting of just text elements. In the career I talked about my relevant education, the skills I learned during my education and the how my experience of working a paying job had informed my professional experience."
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "For the skills sections I discussed my current core workflow, my technical proficiencies and the skills in which I have specialised. The main point of these areas is to convey who I am and what I can do in the short form. These areas were the simplest to set-up for the website but required the most thought due to it essentially being block text and not very visually appealing without good formatting and layout."
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "The command line interface was an original concept I had to display my programming skills; it features over a dozen commands that are run through the JavaScript file including commands related to the website, myself and external Apis. It was one of the most challenging parts of the project due to my limited experience in the area. It functions by taking the command line splitting it by input spaces and attempting to run the first split as the command and any following splits as inputs for said command. I am happy with how it turned out due to my inexperience and it is a good display of my skills and links back to programming history too."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Conclusion"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ":"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "In doing this website it allowed me to further develop my programming skills and web developments as well as showcase them. It allowed me to show my work with free customisations and free hosting in a way that communicates clearly that I am a developer. Freedom to add whatever I want. On the flip side it takes longer to develop and make changes to, the current hosting would also not be able of supporting a dynamic site. Customisation and set up was harder than existing solutions."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "In terms of improvement there is not much I would change in terms of the actual portfolio. It links back to my persona very well and does the job I intended it to do. I am very happy with the way it came out and the quality of the end-product. The process of making it was a great learning experience as well."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "You can check out the website here:"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "link",
+          "href": "https://jacobvillard.github.io/",
+          "c": [
+            {
+              "t": "text",
+              "v": "Jacob Villard – Game Designer Portfolio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "You can check out the source code here:"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "link",
+          "href": "https://github.com/jacobvillard/jacobvillard.github.io",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://github.com/jacobvillard/jacobvillard.github.io"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

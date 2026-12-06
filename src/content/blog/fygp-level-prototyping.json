@@ -1,0 +1,196 @@
+{
+  "slug": "fygp-level-prototyping",
+  "title": "Level Prototyping, Day Cycle and Fixes",
+  "date": "2024-09-22",
+  "source": "https://jacobvillard.wordpress.com/2024/09/22/level-prototyping-day-cycle-and-fixes/",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "What I did:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Fixed Swimming"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Added readability to the player controller"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Added a day/night cycle with a ratio of 15:10"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Begun prototyping the snow biome"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "For swimming I freed the x and z axis during lerp, I also changed the implementation so you could walk out of water on a slope as before it would hard set your Y when in water preventing this. As an added bonus when you run out of stamina it take damage of your health so it doesnt stop you running away, whilst this was an orginal idea I have realised in retrospect it is similar to the lockdown protocol mechanic."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I also added comments to the player controller to improve readabiltiy in line with proper prorgamming practice, in addition I added inspector headings, tools tip and white space to it was no longer a long list of variables."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-prototyping/image-1.webp",
+      "alt": "",
+      "width": 469,
+      "height": 847
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I also added a discussed feature day and night cycle and I expiremented in a lot of ways of setting this up, after a lot of testing I decided on a simple system with two light sources with different settings and rotational lerps. I then had t omultiply this by respciitve variable to so that day could be longer than night as this was something we wanted to add. Whilst I had only estimated 45m for this task it took me about 2 hours which was a lot longer than I had anticpated, this was mainly due to changing the systen from one light to two."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The final thing I did was attempt to protype the snow biome, the way that I achieved this was by creating a terrain setting it to about 2km after some time calculations working out how long it would take to traverse. Next I imported our original map concept shown in the first blog post as a transluscent png, I then scaled it up to about the size of the the terrain and playes it just above the terrain, I then traced over the terrain around the snow area setting it higher until it was raised above the image. After this I added the ocean object at a height above the bottom terrain but below the snow biome and then went and added texture to the terrain including, dirt rock and snow sourced online from "
+        },
+        {
+          "t": "link",
+          "href": "https://3dtextures.me/(edited)",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://3dtextures.me"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Shown below are the results."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-prototyping/image.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 659
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-prototyping/image223.webp",
+      "alt": "",
+      "width": 958,
+      "height": 532
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In addition to this I did work with the gorup to add POIs to our original map including, boat wreck, helicopter wreck and a camp site. During this session we also did our scrum meeting and ironed out our concept."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-prototyping/image-2.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 990
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I was also present for adam’s level design prototyping of the snow biome. The idea being this area teaches you the movement and combat mechanics."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-level-prototyping/image-3.webp",
+      "alt": "",
+      "width": 1400,
+      "height": 659
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "showcase",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Showcase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "L-EGoircDxk",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "reflection",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Reflection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I am very happy with how the prototype of the snow biome looks in-engine already. I would say hdrp has improved the quality of the game a lot making it very photogenic. I would say that id like to perhaps go in and change the night to be more realistic in terms of adding moon and stars."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "slug": "poly-racer",
+  "title": "Procedural Generation Game: Poly Racer",
+  "date": "2024-06-18",
+  "source": "https://jacobvillard.wordpress.com/2024/06/18/procedural-generation-game-poly-racer/",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "/images/blog/poly-racer/m7ovm3-1.webp",
+      "alt": "",
+      "width": 1399,
+      "height": 787
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Poly racer was the result of me wanting to increase my game design knowledge specifically here procedural generation. I also wanted to publish a polished game. Within the game the objective is to avoid other vehicles to get a high score. I decided on generating large tiles with variations and rules on which variations could spawn next to each other. In the end I managed to achieve it after about 2 days."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Bugs that I left in as “features”"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ":"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "During the menu phase it is possible for a vehicle to hit the car before you even started, I tweaked this so no issues carried on to the main game loop"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "During the menu phase if you wait long enough you will see tiles behind the car respawn due to me not accounting for the rotated camera angle of the menu"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Occasionally the road will send you flying in the air risking you touching an obstacle and losing, this enraged me during play testing so I left it in so now everyone who plays it can feel what I felt"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Download"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Download Link"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Lost to the aether"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Further Reading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "a8moFY7iLTM",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "A 3 minute video of me making the game(Video took me like 3 hours to make)"
+        }
+      ]
+    }
+  ]
+}

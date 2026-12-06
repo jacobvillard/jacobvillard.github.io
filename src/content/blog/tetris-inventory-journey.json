@@ -1,0 +1,370 @@
+{
+  "slug": "tetris-inventory-journey",
+  "title": "Building a Tetris-Style Inventory System in Unity: A Journey",
+  "date": "2024-06-18",
+  "source": "https://jacobvillard.wordpress.com/2024/06/18/building-a-tetris-style-inventory-system-in-unity-a-journey/",
+  "blocks": [
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image.webp",
+      "alt": "",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Introduction:"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " For my Games engine programming module I created my own tetris inventory system(it was not easy)"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Project Scope and Aims:"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " The goal was to develop a modular, reusable inventory system unlike any I had worked on before. This system would not only enhance my programming skills but also deepen my understanding of design patterns within game development."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "System Features:"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "strong",
+            "c": [
+              {
+                "t": "text",
+                "v": "A main player inventory storage"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "– The core storage for player items where players will be able to store, organise and utilise items."
+          }
+        ],
+        [
+          {
+            "t": "strong",
+            "c": [
+              {
+                "t": "text",
+                "v": "A special item slot"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "– Exclusive slot that allows player to store special items, which adds an extra layer of inventory management for the player"
+          }
+        ],
+        [
+          {
+            "t": "strong",
+            "c": [
+              {
+                "t": "text",
+                "v": "A hotbar"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "– Exclusive slots that allows player to store item which can be keybinded and equipped without needing to open the main player inventory"
+          }
+        ],
+        [
+          {
+            "t": "strong",
+            "c": [
+              {
+                "t": "text",
+                "v": "A nearby inventory"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "– A dynamic inventory that display item in close proximity to the player"
+          }
+        ],
+        [
+          {
+            "t": "strong",
+            "c": [
+              {
+                "t": "text",
+                "v": "Chest inventory"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "– a generated inventory space allowing for the creation of items that a player can take into their own storage"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Flowchart detailing how a player should interact with the inventory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-1.webp",
+      "alt": "",
+      "width": 602,
+      "height": 1454
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Design Challenges"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The biggest challenge originally was I could not follow an observable so I switched to a singleton design to complete this project however now that I have a better understanding I can see the efficiency of using an observable and I probably could re-make it using said pattern."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Visually displaying the inventory to a user was a difficult concept to grasp as I needed to make interactable tiles that are also a visual guide, I decided to use the gridlayoutgroup component to so that I would not have to worry about anything visual in the scripts."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-2.webp",
+      "alt": "",
+      "width": 938,
+      "height": 216
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Item management also brought some design challenges including rotating items, sizing of items, overlapping items and keeping them within bounds."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-3.webp",
+      "alt": "",
+      "width": 689,
+      "height": 319
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-4.webp",
+      "alt": "",
+      "width": 726,
+      "height": 534
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-5.webp",
+      "alt": "",
+      "width": 672,
+      "height": 549
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The final challenges included tooltips( a 5 min youtube tutorial) and actually generating items in chests. Essentially, the algorithm attempts to place a certain amount of items, it procedurally places item by checking every tile to see if it can be placed there, it repeats this until the number of items are placed or if the fails exceed 30 which suggests the chest is full. It is very simple and will attempt to place items on tiles which items have already been placed however this logic was easy for me to implement and met my needs at the time(time constraints)."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/tetris-inventory-journey/image-6.webp",
+      "alt": "",
+      "width": 940,
+      "height": 537
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Conclusion"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ": Hopefully I have explained how fun making an inventory is, whilst it was challenging and I would never do it again for a uni project I did learn a lot."
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "br"
+        },
+        {
+          "t": "link",
+          "href": "https://www.youtube.com/watch?v=7PDsUQXIJmA",
+          "c": [
+            {
+              "t": "strong",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Showcase"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "7PDsUQXIJmA",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Download"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Download Link"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Source Link"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Further Reading"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Games Engine Programming Written Report:"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "href": "https://jacobvillard.wordpress.com/wp-content/uploads/2024/06/gamesengineprogamming-v1.3.docx",
+      "label": "gamesengineprogamming-v1.3"
+    }
+  ]
+}

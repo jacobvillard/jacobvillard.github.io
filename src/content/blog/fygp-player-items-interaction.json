@@ -1,0 +1,878 @@
+{
+  "slug": "fygp-player-items-interaction",
+  "title": "FYGP: Player, Items and Interaction",
+  "date": "2024-09-18",
+  "source": "https://jacobvillard.wordpress.com/2024/09/18/design-of-a-fps-character-controller/",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "br"
+        },
+        {
+          "t": "text",
+          "v": "In this blog post I will discuss my implementation of the player, items and interactions within FYGP."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#player-controller",
+            "c": [
+              {
+                "t": "text",
+                "v": "Player Controller"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#player-interaction-with-items-and-the-world",
+            "c": [
+              {
+                "t": "text",
+                "v": "Player Interaction with Items and the World"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#conclusion",
+            "c": [
+              {
+                "t": "text",
+                "v": "Conclusion"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#references",
+            "c": [
+              {
+                "t": "text",
+                "v": "References"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#bibliography",
+            "c": [
+              {
+                "t": "text",
+                "v": "Bibliography"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#item-interactions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Item Interactions"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#item-interactions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Interfacing and Scriptable Objects"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#item-interactions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Weapons and Items Implementation"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#item-interactions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Trigger Colliders: Gameplay and Movement"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "t": "link",
+            "href": "/notes/fygp-player-items-interaction#item-interactions",
+            "c": [
+              {
+                "t": "text",
+                "v": "Volumes: Global, Cave and Player"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "player-controller",
+      "content": [
+        {
+          "t": "text",
+          "v": "Player Controller"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I created a character controller that includes the following movement mechanics:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Walking"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Sprinting"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Crouching"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Proning"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Climbing"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Swimming"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I mainly used my existing knoweledge to create these mechanics, a full list of references and biliography can be found at the end of this article and all future posts. For crouching/proning I used scaling due to the fact the camera is first person this is an easy and quick solution however this can cause problems later down the line if anything is parented to the player it will scaled too. The scaling issue was solved by having an itemholder external to the player so the scaling does not affect it but a better solution would be an implementation where the player is not scaled. I also remembered to add a raycast to prevent uncrouching when under objects from my previous experience. I wanted to be a user friendly as possible so I added the ability to switch between crouching/proning and attempting to jump will exit out of these positions. Swimming was quite unique as I was unsure of implantation and the resources I looked at were not helpful. As the group had already decided that there would only be surface swimming I considered adding a collider but then there would be issued with the other movement mechanics being usable. To combat this issue i set a trigger collider that allowed us to change the player controller bool so say character is swimming, my implementation of choice was then to disable gravity for the player to create a swimming effect, I also added a lerp here so that you would always be at the same height in the water. Finally for climbing I was completely lost so I used the following video as a starting point for my implementation which in essence involved raycasting a target and lerping to it."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "9k7iBucBV7s",
+      "title": "YouTube video player"
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "(JonDevTutorials, 2022)"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I believe my controller was viable but could do with additional features, maybe the harsher biomes impact the stamina. This also goes on to a discussed idea as the entire map is surrounded by water that the stamina drain from swimming will eventually lead you to drowning so you can not escape the map. The only place that isn’t bordered by water is the top right where unclimbable rocks and cliffs will be. I did go on to add a feature stamina depletes health if you run out but this was removed as it was hard to communicate this due to existing expectations from players and our decisions for an immersive gameplay experience. I also fixed an issue that the swimming lerp locks x and z too when it shouldn’t."
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "D--126Sd2kw",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Showcase showing the original character controller 22/09/2024."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I am relatively happy with the progress and functionality of my player controller and our choice to make it fps as it is a horror game first person give the player more freedom to look wherever they like and increase their immersion however this may come at the cost at not relating to our characters story as much(Rogers, 2010). Overall I found this process a mix of challenging and fun, I don’t think I would do the process any differently given the same task. Not only have I implemented requested features but I’ve also strengthened my knowledge base and maybe filled gaps where it was lacking. After a lot of testing session a lot of features were improved upon including the removal of stamina drain from health, the removal of stamina drain from swimming except in the ocean and the ability to go prone was turned off due a lot of issues arising from it. We removed the ability to go prone as it wasn’t required, it streamlined movement avoiding existing and potential bugs and better aligning with our intended gameplay experience. Unfortunately, the vaulting functionality was never used in level, it is still possible to add it however that would increase the scope of the level design so the implementation of this feature remains uncertain for now. The climbing mechanic could be added to enhance our players exploration and encouraging dynamic interaction with the environment if we do add it to our map. Additionally, I would say on the scripting side of the player controller my functionality is all consolidated into one script, there would have been a few advantages to pulling it out into separate scripts and there are plans to refactor it as such at a later date."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "player-interaction-with-items-and-the-world",
+      "content": [
+        {
+          "t": "text",
+          "v": "Player Interaction with Items and the World"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "item-interactions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Item Interactions"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-6.webp",
+      "alt": "",
+      "width": 908,
+      "height": 507,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Interactable text"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-7.webp",
+      "alt": "",
+      "width": 908,
+      "height": 512,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Notification for acquirement of important items"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "After the first internal testing session we discovered it was hard to identify which items were interactable so I added interactable text to make it clear when you hover if something is interactable or not. This has immediately made it clearer to players what items are interactable, whilst it currently does the Job I would like communicate better to the player what is interactable such as a couple of mm thick white outline around the object using a shader or a white circle around interactable when you are in their range for a non-intrusive UI element to inform the player an item can be interacted with. I would also like to make refine the interactable text by changing the default text mesh pro font and adding a transparent black box to the background of text which would prevent contrast issues. Upon interacting with the item we clearly communicate to the player they have done as such as the item disappears, a sound plays when relevant and a notification appears when relevant. In terms of what you can actually interact with as a player:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "The items including torch, battery(pick up and placement)"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "The weapons including bow, pistol, rifle and laser rifle including their respective ammo pick-ups"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Data pads and notes"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "item-interactions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Interfacing and Scriptable Objects"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "These interactions are all made possible by the interaction system I developed at the start of the project which features 3 main components:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "The interaction ray on the player cam which constantly checks if the player is look an IInteracable interface."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "The base scripts Item Interaction & Interactable Log which inherit the interface and manage the interaction logic."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "The scriptable objects where data is stored about the item you are interacting with."
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The system is robust and has worked well for implement interactable logic such as adding items to the player’s inventory. As an essential system I am happy with implementation and usage if in the future I require more interactables I know I can easily add them."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-8.webp",
+      "alt": "",
+      "width": 400,
+      "height": 366,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Scriptable objecting of the pistol 30/11/24 *Note some values are controlled by skill tree at run time"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "item-interactions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Weapons and Items Implementation"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "One script that goes hand in hand with item interaction is item component which controls usage of items in your inventory when you are able to do so. Shown below is an example of such:"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "e4hiPnX2wwQ",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Colt Showcase"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "I would say the weapons have a lot of issues, for one the scripts are separated mostly however there is a lot of duplicate behaviour so it would be better if there was a parent class for weapons and then each weapon inherited relevant behaviour. It is my plan to refactor it to be as such as part of the production plan for next semester. Furthermore, the implementation of weapons is inefficient, convoluted and is not as visually appealing as I would have liked so this is something I would like to revisit. The current weaknesses are the tracers do not look good, the weapons lack VFX apart from the tracers, the tracers/bullets do not use object pooling. In my opinion, hit scan may be a better alternative for our game, and then the tracers are calculated after the fact similar to games such as Valorant. In addition, I could improve the VFX by adding muzzle flash and a light VFX when the bullet goes off. I would also like to improve the look of the tracers as I was inspire by an indie post that featured white cylindrical tracers similar to the tracers seen in SCP: Secret Laboratory 14.0 open beta as of 30/11/2024. If I were to do the implementation of weapons again there is a lot I would change and it is probably one of the weakest Implementations I contributed to the project."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "It is not all bad though as one of my personal favourite things to do was setting up the materials and coroutines for the laser rifles shown below:"
+        }
+      ]
+    },
+    {
+      "type": "youtube",
+      "id": "Co7v_JVsSOs",
+      "title": "YouTube video player",
+      "caption": [
+        {
+          "t": "text",
+          "v": "Laser Rifle Showcase"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "There were of course some problems with the development of this, for one the build and editor gave different results with the material I am still not exactly sure of the cause but changing the material from opaque to transparent seemed to solve the issue of the emission map not coming through correctly on build. The other issue is that there is no indication of how overheated the laser rifle is so it swaps from usable to unusable with no warning. This was not implemented due to time reasons however I believe maybe having a diegetic bar and/or text on the rifle showing its heat level/temp might solve this issue. Maybe text showing degrees that is on a gradient from green to red could also work."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "One issue that arose from the weapons and inventory system I implemented was holstering weapons would lose all values on the script so for values such as the overheat value of the laser rifle this had to be run/stored in the inventory manager to ensure the continuity of its overheat system. Whilst the system as a whole does the job there is a lot to improve upon."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "item-interactions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Trigger Colliders: Gameplay and Movement"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Collisions are a way the player interacts without knowing it there are four main usages:"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        [
+          {
+            "t": "text",
+            "v": "Switching to a swimming mode"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Prevent the player from crouching"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Teleporting the player"
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "Spawning prefabs"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The most useful one is the ability to spawn prefabs, it is how the stalker attacks are triggered after the enemy crosses the bridge by creating an enemy manager prefab. It is also used for spawning enemies at comm stations and events. They are extremely useful for controlling gameplay and environment interactions."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "item-interactions",
+      "content": [
+        {
+          "t": "text",
+          "v": "Volumes: Global, Cave and Player"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Volumes were important for two reasons, to enhance the visual appeal of the environment and to communicate to the player their stamina and health."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-9.webp",
+      "alt": "",
+      "width": 398,
+      "height": 450,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Global volume for sky, fog, clouds and general aesthetics."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-10.webp",
+      "alt": "",
+      "width": 396,
+      "height": 428,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Cave volume, a local volume that creates darkness by usage of fog."
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "src": "/images/blog/fygp-player-items-interaction/image-11.webp",
+      "alt": "",
+      "width": 399,
+      "height": 533,
+      "caption": [
+        {
+          "t": "text",
+          "v": "Player volume, a global volume for vfx."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "The player volume has 4 overrides, colour adjustments that reduces saturation as you lose health, vignette which increases as you lose stamina, bloom and chromatic aberration which appear when you take damage. These FX are extremely useful for communicating with our player their characters stats without having a permanent HUD."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "conclusion",
+      "content": [
+        {
+          "t": "text",
+          "v": "Conclusion"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "In conclusion, I am satisfied with what I have created for the player and the players way of interacting with our game even if there is much improvement to be done. The easiest part was getting set-up, the harder part was refining these post implementation. I successfully created a character controller and a wide range of interaction between the player, character and environment. In the future I will reflect upon the the challenges I have encountered to improve my development of similar systems, I will also aim to improve my work where necessary to improve my own workflow and efficiency. The challenges presented from these systems have certainly allowed me to develop my problem-solving skills and prepare for whatever is to come."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "references",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "References"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "JonDevTutorials. (2022, November 19). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "VAULTING/CLIMB LEDGES UNITY TUTORIAL (FPS)"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Youtube.com. "
+        },
+        {
+          "t": "link",
+          "href": "https://www.youtube.com/watch?v=9k7iBucBV7s",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://www.youtube.com/watch?v=9k7iBucBV7s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Rogers, S. (2010). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Level up! The guide to great video game design"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": " (1st ed.). University of Athens eClass. "
+        },
+        {
+          "t": "link",
+          "href": "https://eclass.uoa.gr/modules/document/file.php/DI413/%CE%94%CE%B9%CE%AC%CF%86%CE%BF%CF%81%CE%B1/Rogers_LevelUp_2010videogame-design.pdf",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://eclass.uoa.gr/modules/document/file.php/DI413/%CE%94%CE%B9%CE%AC%CF%86%CE%BF%CF%81%CE%B1/Rogers_LevelUp_2010videogame-design.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Unity Technologies. (2024, September 21). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Unity – Scripting API: "
+            },
+            {
+              "t": "link",
+              "href": "https://docs.unity3d.com/ScriptReference/CharacterController.html",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "CharacterController"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ".Move"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Docs.unity3d.com. "
+        },
+        {
+          "t": "link",
+          "href": "https://docs.unity3d.com/ScriptReference/CharacterController.Move.html",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://docs.unity3d.com/ScriptReference/CharacterController.Move.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Unity Technologies. (2024, September 21). "
+        },
+        {
+          "t": "em",
+          "c": [
+            {
+              "t": "text",
+              "v": "Unity – Scripting API: Input"
+            }
+          ]
+        },
+        {
+          "t": "text",
+          "v": ". Docs.unity3d.com. "
+        },
+        {
+          "t": "link",
+          "href": "https://docs.unity3d.com/ScriptReference/Input.html",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://docs.unity3d.com/ScriptReference/Input.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Wampire. (2017, June). Stamina delay c# script [Online forum post]. Unity Forum. "
+        },
+        {
+          "t": "link",
+          "href": "https://discussions.unity.com/t/stamina-delay-c-script/189345",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://discussions.unity.com/t/stamina-delay-c-script/189345"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "‌"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 4,
+      "id": "bibliography",
+      "content": [
+        {
+          "t": "strong",
+          "c": [
+            {
+              "t": "text",
+              "v": "Bibliography"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Greg Bushnell. (2015, June 13). Unity survival fps kti [Ladders/climbing and swimming]. Youtube.com. "
+        },
+        {
+          "t": "link",
+          "href": "https://www.youtube.com/watch?v=Vtsl8nY25vM",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://www.youtube.com/watch?v=Vtsl8nY25vM"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "t": "text",
+          "v": "Mert Usta. (2021, February 8). Unity – Swimming System v1 – My Unity Game Project #1. Youtube.com. "
+        },
+        {
+          "t": "link",
+          "href": "https://www.youtube.com/watch?v=MCzkP2DyPTs",
+          "c": [
+            {
+              "t": "text",
+              "v": "https://www.youtube.com/watch?v=MCzkP2DyPTs"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
