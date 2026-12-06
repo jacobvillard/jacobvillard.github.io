@@ -5,26 +5,35 @@ import { terminalController } from "@/features/terminal/controller";
 import { useTilt } from "@/hooks/useTilt";
 import type { PortfolioVersion } from "@/content/types";
 
-function VersionCard({ v, i }: { v: PortfolioVersion; i: number }) {
+function VersionCard({ v, i, last }: { v: PortfolioVersion; i: number; last: boolean }) {
   const tilt = useTilt(3);
   const launchProps = v.current ? {} : { target: "_blank", rel: "noopener noreferrer" };
   return (
     <li className="relative">
       {/* Node on the timeline rail. */}
       <Reveal variant="scale" index={i * 2} className="relative z-10 mb-6 flex items-center gap-3">
-        <span
-          className={`grid h-3 w-3 place-items-center border ${v.current ? "border-path" : "border-line/40 bg-ink"}`}
-          aria-hidden
-        >
+        <span className={`grid h-3 w-3 place-items-center border ${v.current ? "border-path" : "border-line/40 bg-ink"}`} aria-hidden>
           {v.current && <span className="h-1.5 w-1.5 bg-path" />}
         </span>
         <span className={`font-mono text-sm ${v.current ? "text-path" : "text-fg"}`}>v{v.version}</span>
         {v.current && <span className="chip border-path/40 text-path">current</span>}
+        {/* Timeline connector (desktop): from this label across the column gap (gap-8 = 2rem) to the next version. */}
+        {!last && (
+          <Reveal as="span" variant="draw-x" index={i * 2 + 1} aria-hidden className="-mr-8 hidden h-px flex-1 bg-line/20 lg:block" />
+        )}
       </Reveal>
 
       <Reveal index={i * 2 + 1}>
-        <a href={v.href} {...launchProps} className="group block" aria-label={`Launch portfolio version ${v.version}${v.current ? " (current)" : " in a new tab"}`}>
-          <div className={`tilt relative aspect-[4/3] overflow-hidden border bg-surface ${v.current ? "border-path/50" : "hairline"}`} {...tilt}>
+        <a
+          href={v.href}
+          {...launchProps}
+          className="group block"
+          aria-label={`Launch portfolio version ${v.version}${v.current ? " (current)" : " in a new tab"}`}
+        >
+          <div
+            className={`tilt relative aspect-[4/3] overflow-hidden border bg-surface ${v.current ? "border-path/50" : "hairline"}`}
+            {...tilt}
+          >
             <img
               src={v.screenshot}
               alt={`Screenshot of portfolio v${v.version}`}
@@ -43,7 +52,9 @@ function VersionCard({ v, i }: { v: PortfolioVersion; i: number }) {
         <ul className="mt-4 space-y-1.5 text-sm text-fg/80">
           {v.improvements.map((imp) => (
             <li key={imp} className="flex gap-2">
-              <span className="text-signal" aria-hidden>+</span>
+              <span className="text-signal" aria-hidden>
+                +
+              </span>
               {imp}
             </li>
           ))}
@@ -54,7 +65,10 @@ function VersionCard({ v, i }: { v: PortfolioVersion; i: number }) {
             <span className="btn pointer-events-none border-path/40 text-path">Current version</span>
           ) : (
             <a href={v.href} {...launchProps} className="btn">
-              Launch v{v.version.split(".")[0]} <span className="arrow" aria-hidden>↗</span>
+              Launch v{v.version.split(".")[0]}{" "}
+              <span className="arrow" aria-hidden>
+                ↗
+              </span>
             </a>
           )}
         </div>
@@ -78,15 +92,11 @@ export function Versions() {
             </button>
           }
         />
-        <div className="relative">
-          {/* The rail draws left-to-right as the section scrolls in (desktop). */}
-          <Reveal variant="draw-x" aria-hidden className="absolute left-0 right-0 top-[5px] hidden h-px bg-line/15 [--dur-reveal:1800ms] lg:block" />
-          <ol className="grid gap-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-            {versions.map((v, i) => (
-              <VersionCard key={v.version} v={v} i={i} />
-            ))}
-          </ol>
-        </div>
+        <ol className="grid gap-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          {versions.map((v, i) => (
+            <VersionCard key={v.version} v={v} i={i} last={i === versions.length - 1} />
+          ))}
+        </ol>
       </div>
     </section>
   );
