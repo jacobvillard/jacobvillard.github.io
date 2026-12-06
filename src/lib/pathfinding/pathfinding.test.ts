@@ -142,3 +142,18 @@ describe("hierarchical A*", () => {
     expect(findHierarchicalPath(buildHierarchy(grid, 5), { x: 0, y: 0 }, goal).path).toBeNull();
   });
 });
+
+describe("astar node keys", () => {
+  it("treats the number 1 and the string '1' as different nodes", () => {
+    type Node = number | string;
+    const result = astar<Node>({
+      start: 1,
+      goal: "1",
+      key: (node) => node,
+      neighbors: (node) => (node === 1 ? [{ node: "1", cost: 1 }] : []),
+      heuristic: () => 0,
+    });
+    expect(result.path).toEqual([1, "1"]);
+    expect(result.cost).toBe(1);
+  });
+});

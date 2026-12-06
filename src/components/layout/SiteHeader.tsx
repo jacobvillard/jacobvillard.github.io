@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { profile } from "@/content/profile";
 import { terminalController } from "@/features/terminal/controller";
 
-export const NAV = [
+const NAV = [
   { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
@@ -66,82 +66,89 @@ export function SiteHeader() {
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 h-[var(--header-h)] transition-[background-color,border-color] duration-base ${
-        scrolled || menuOpen ? "bg-ink/90 backdrop-blur-sm border-b hairline" : "border-b border-transparent"
-      }`}
-    >
-      <div className="container flex h-full items-center justify-between gap-6">
-        <Link to="/" className="group flex items-center gap-3" aria-label={`${profile.name} — home`}>
-          <Mark />
-          <span className="font-mono text-[0.8rem] tracking-wide text-fg">
-            jacob<span className="text-faint">.</span>villard
-          </span>
-        </Link>
-
-        <nav aria-label="Primary" className="hidden lg:block">
-          <div ref={navRef} className="relative flex items-center gap-7">
-            {NAV.map((item) => (
-              <a
-                key={item.id}
-                data-nav={item.id}
-                href={href(item.id)}
-                aria-current={active === item.id ? "true" : undefined}
-                className={`py-2 font-mono text-[0.75rem] tracking-wide transition-colors duration-fast ${
-                  active === item.id ? "text-fg" : "text-muted hover:text-fg"
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -bottom-px h-px bg-signal transition-all duration-slow ease-out"
-              style={{
-                left: indicator?.left ?? 0,
-                width: indicator?.width ?? 0,
-                opacity: indicator ? 1 : 0,
-              }}
-            />
-          </div>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => terminalController.toggle()}
-            className="btn hidden h-8 px-3 text-[0.72rem] sm:inline-flex"
-            aria-label="Open the interactive terminal"
-          >
-            <span className="text-signal">$</span> terminal
-            <kbd className="ml-1 hidden border hairline px-1 text-[0.65rem] text-faint md:inline">`</kbd>
-          </button>
-          <Link to="/cv" className="btn btn-primary hidden h-8 px-3 text-[0.72rem] sm:inline-flex">
-            CV
-          </Link>
-          <button
-            type="button"
-            className="btn h-8 w-8 justify-center px-0 lg:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <span className="relative block h-2.5 w-3.5">
-              <span
-                className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 rotate-45" : "top-0"}`}
-              />
-              <span
-                className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 -rotate-45" : "top-2"}`}
-              />
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 h-[var(--header-h)] transition-[background-color,border-color] duration-base ${
+          scrolled || menuOpen ? "bg-ink/90 backdrop-blur-sm border-b hairline" : "border-b border-transparent"
+        }`}
+      >
+        <div className="container flex h-full items-center justify-between gap-6">
+          <Link to="/" className="group flex items-center gap-3" aria-label={`${profile.name} — home`}>
+            <Mark />
+            <span className="font-mono text-[0.8rem] tracking-wide text-fg">
+              jacob<span className="text-faint">.</span>villard
             </span>
-          </button>
-        </div>
-      </div>
+          </Link>
 
+          <nav aria-label="Primary" className="hidden lg:block">
+            <div ref={navRef} className="relative flex items-center gap-7">
+              {NAV.map((item) => (
+                <a
+                  key={item.id}
+                  data-nav={item.id}
+                  href={href(item.id)}
+                  aria-current={active === item.id ? "true" : undefined}
+                  className={`py-2 font-mono text-[0.75rem] tracking-wide transition-colors duration-fast ${
+                    active === item.id ? "text-fg" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -bottom-px h-px bg-signal transition-all duration-slow ease-out"
+                style={{
+                  left: indicator?.left ?? 0,
+                  width: indicator?.width ?? 0,
+                  opacity: indicator ? 1 : 0,
+                }}
+              />
+            </div>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => terminalController.toggle()}
+              className="btn hidden h-8 px-3 text-[0.72rem] sm:inline-flex"
+              aria-label="Open the interactive terminal"
+            >
+              <span className="text-signal">$</span> terminal
+              <kbd className="ml-1 hidden border hairline px-1 text-[0.65rem] text-faint md:inline">`</kbd>
+            </button>
+            <Link to="/cv" className="btn btn-primary hidden h-8 px-3 text-[0.72rem] sm:inline-flex">
+              CV
+            </Link>
+            <button
+              type="button"
+              className="btn h-8 w-8 justify-center px-0 lg:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span className="relative block h-2.5 w-3.5">
+                <span
+                  className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 rotate-45" : "top-0"}`}
+                />
+                <span
+                  className={`absolute left-0 h-px w-full bg-fg transition-transform duration-base ${menuOpen ? "top-1 -rotate-45" : "top-2"}`}
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Outside <header>: its backdrop blur would otherwise become this fixed panel's containing block.
+          The page behind is scroll-locked, so the panel scrolls itself on short (landscape) screens. */}
       {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[var(--header-h)] bg-ink lg:hidden">
-          <nav aria-label="Mobile" className="container flex flex-col pt-6">
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto overscroll-contain bg-ink lg:hidden"
+        >
+          <nav aria-label="Mobile" className="container flex flex-col pb-10 pt-6">
             {NAV.map((item, i) => (
               <a
                 key={item.id}
@@ -172,7 +179,7 @@ export function SiteHeader() {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }
 

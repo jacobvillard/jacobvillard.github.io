@@ -50,7 +50,13 @@ function ScrollManager() {
       return;
     }
     // The target may be on a lazily-loaded page: retry for up to ~2 s while its chunk arrives.
-    const id = decodeURIComponent(hash.slice(1));
+    // A malformed fragment such as #% makes decodeURIComponent throw; there is nothing to scroll to then.
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
     let frame = 0;
     let tries = 0;
     const attempt = () => {
