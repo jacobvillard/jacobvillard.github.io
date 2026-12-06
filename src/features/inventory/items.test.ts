@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHEST_GRID, CHEST_ITEMS, fillChest } from "./chest";
-import { getInventoryItem, healthChange, inventoryItems } from "./items";
+import { getInventoryItem, inventoryItems } from "./items";
 
 describe("inventory items (InventorySystemV2 ItemData)", () => {
   it("has the original 19 items with unique ids", () => {
@@ -12,13 +12,6 @@ describe("inventory items (InventorySystemV2 ItemData)", () => {
     expect(getInventoryItem("Nexus")).toMatchObject({ width: 1, height: 3 });
     expect(getInventoryItem("Night Staff")).toMatchObject({ width: 2, height: 3 });
     expect(getInventoryItem("Phantom")).toMatchObject({ width: 1, height: 2 });
-  });
-
-  it("applies Controller.Interaction health changes", () => {
-    expect(healthChange(getInventoryItem("Bread"))).toBe(1);
-    expect(healthChange(getInventoryItem("heal"))).toBe(10);
-    expect(healthChange(getInventoryItem("Speed"))).toBe(0);
-    expect(healthChange(getInventoryItem("Nexus"))).toBe(-50);
   });
 });
 

@@ -10,6 +10,8 @@ import {
 } from "@/lib/pathfinding";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatMs, medianTime } from "./measure";
+import { buildDurations, phaseProgress, totalDuration, type PhaseDurations } from "./timeline";
+import { useInView } from "@/hooks/useInView";
 
 type Algorithm = "astar" | "hpa";
 type DragMode = "wall" | "erase" | "start" | "goal" | null;
@@ -26,7 +28,11 @@ interface Visual {
   explored: Point[];
   path: Point[];
   clusterPath: number[];
+  /** How long each animation phase lasts for this run (see timeline.ts). */
+  durations: PhaseDurations;
 }
+
+const NO_DURATIONS: PhaseDurations = { clusters: 0, abstract: 0, explored: 0, path: 0 };
 
 interface GridSize {
   w: number;
@@ -68,8 +74,8 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
   const [algorithm, setAlgorithm] = useState<Algorithm>("astar");
   const [showClusters, setShowClusters] = useState(true);
   const [speed, setSpeed] = useState(60); // expansions per second ×10
-  const [visual, setVisual] = useState<Visual>({ explored: [], path: [], clusterPath: [] });
-  const [progress, setProgress] = useState(1); // 0..1 of animation
+  const [visual, setVisual] = useState<Visual>({ explored: [], path: [], clusterPath: [], durations: NO_DURATIONS });
+  const [progress, setProgress] = useState(1); // 0..1 of the whole animation timeline
   const [stats, setStats] = useState<Record<Algorithm, RunStats | null>>({ astar: null, hpa: null });
   const [announcement, setAnnouncement] = useState("");
   const drag = useRef<DragMode>(null);
@@ -106,7 +112,17 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       // HPA* exposes counts but not a per-node order, so for it we animate the path only.
       const explored = algorithm === "astar" ? flat.explored : [];
       const path = (algorithm === "astar" ? flat.path : hpa.path) ?? [];
-      setVisual({ explored, path, clusterPath: algorithm === "hpa" ? hpa.clusterPath : [] });
+      const clusterPath = algorithm === "hpa" ? hpa.clusterPath : [];
+      const durations = buildDurations({
+        algorithm,
+        showClusters,
+        clusters: hierarchy.clusters.length,
+        clusterPath: clusterPath.length,
+        explored: explored.length,
+        path: path.length,
+        perSecond: speed * 10,
+      });
+      setVisual({ explored, path, clusterPath, durations });
       setAnnouncement(
         path.length
           ? `${algorithm === "astar" ? "A*" : "Hierarchical A*"} found a path of ${path.length - 1} steps, expanding ${algorithm === "astar" ? flat.expanded : hpa.totalExpanded} nodes.`
@@ -117,24 +133,31 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
         setProgress(1);
         return;
       }
-      const total = explored.length + path.length;
-      const perSecond = speed * 10;
+      const total = Math.max(1, totalDuration(durations));
       const startedAt = performance.now();
       setProgress(0);
       const step = (now: number) => {
-        const done = Math.min(1, ((now - startedAt) / 1000) * (perSecond / Math.max(1, total)));
+        const done = Math.min(1, (now - startedAt) / total);
         setProgress(done);
         if (done < 1) animation.current = requestAnimationFrame(step);
       };
       animation.current = requestAnimationFrame(step);
     },
-    [algorithm, goal, grid, hierarchy, reduced, speed, start],
+    [algorithm, goal, grid, hierarchy, reduced, showClusters, speed, start],
   );
 
-  // Re-solve instantly whenever the map or the algorithm changes.
+  // A new map or a different algorithm plays the whole animation (clusters are built first for
+  // hierarchical A*); editing walls or dragging start/goal re-solves instantly.
+  const { ref: viewRef, inView } = useInView<HTMLDivElement>({ once: true, rootMargin: "0px" });
+  const animateNext = useRef(true);
   useEffect(() => {
-    run(false);
-  }, [grid, start, goal, algorithm]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!inView) {
+      run(false);
+      return;
+    }
+    run(animateNext.current);
+    animateNext.current = false;
+  }, [grid, start, goal, algorithm, inView]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Timing runs each search 25 times, so measure only once the map has stopped changing
   // (not on every wall cell painted during a drag).
@@ -201,45 +224,50 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
         }
       }
 
-      // Highlight clusters on the abstract route (HPA*).
+      const phase = phaseProgress(visual.durations, progress * totalDuration(visual.durations));
+      const animating = progress < 1;
+      const clusterRect = (id: number) => {
+        const c = hierarchy.clusters[id];
+        return [c.x0 * cell, c.y0 * cell, (c.x1 - c.x0 + 1) * cell, (c.y1 - c.y0 + 1) * cell] as const;
+      };
+
       if (algorithm === "hpa" && showClusters) {
-        for (const id of visual.clusterPath) {
-          const c = hierarchy.clusters[id];
-          ctx.fillStyle = `rgb(${amber} / 0.06)`;
-          ctx.fillRect(c.x0 * cell, c.y0 * cell, (c.x1 - c.x0 + 1) * cell, (c.y1 - c.y0 + 1) * cell);
+        // 1. Precomputation: clusters are built one by one, each with its border entrances.
+        const clusterCount = hierarchy.clusters.length;
+        const built = phase.clusters >= 1 ? clusterCount : Math.floor(phase.clusters * clusterCount);
+        if (built < clusterCount && animating) {
+          ctx.fillStyle = `rgb(${signal} / 0.12)`; // the cluster being built right now
+          ctx.fillRect(...clusterRect(built));
         }
-        ctx.strokeStyle = `rgb(${line} / 0.18)`;
+        // 2. Abstract search: the clusters on the high-level route light up in order.
+        const routeShown = phase.abstract >= 1 ? visual.clusterPath.length : Math.ceil(phase.abstract * visual.clusterPath.length);
+        for (let i = 0; i < routeShown; i++) {
+          ctx.fillStyle = `rgb(${amber} / ${animating && i === routeShown - 1 && phase.abstract < 1 ? 0.18 : 0.07})`;
+          ctx.fillRect(...clusterRect(visual.clusterPath[i]));
+        }
+        ctx.strokeStyle = `rgb(${line} / 0.28)`;
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let x = CLUSTER; x < grid.width; x += CLUSTER) {
-          ctx.moveTo(x * cell, 0);
-          ctx.lineTo(x * cell, height);
-        }
-        for (let y = CLUSTER; y < grid.height; y += CLUSTER) {
-          ctx.moveTo(0, y * cell);
-          ctx.lineTo(width, y * cell);
-        }
-        ctx.stroke();
-        ctx.fillStyle = `rgb(${signal} / 0.7)`;
+        for (let id = 0; id < built; id++) ctx.strokeRect(...clusterRect(id));
+        ctx.fillStyle = `rgb(${signal} / 0.75)`;
+        const r = Math.max(1.5, cell * 0.14);
         for (const e of hierarchy.entrances) {
-          const r = Math.max(1.5, cell * 0.14);
+          if (e.cluster >= built) continue;
           ctx.fillRect(e.point.x * cell + cell / 2 - r, e.point.y * cell + cell / 2 - r, r * 2, r * 2);
         }
       }
 
-      // Animated search: explored cells first, then the path.
-      const total = visual.explored.length + visual.path.length;
-      const shown = Math.floor(progress * total);
-      const exploredShown = Math.min(shown, visual.explored.length);
+      // 3. Flat A*: explored cells in expansion order.
+      const exploredShown = Math.floor(phase.explored * visual.explored.length);
       for (let i = 0; i < exploredShown; i++) {
         const p = visual.explored[i];
-        const fresh = exploredShown - i < 12 && progress < 1;
+        const fresh = exploredShown - i < 12 && animating;
         ctx.fillStyle = `rgb(${signal} / ${fresh ? 0.45 : 0.16})`;
         ctx.fillRect(...rect(p.x, p.y));
       }
-      const pathShown = Math.max(0, shown - visual.explored.length);
-      if (pathShown > 1 || progress >= 1) {
-        const count = progress >= 1 ? visual.path.length : pathShown;
+      // 4. The path, traced from start to goal.
+      const pathShown = Math.floor(phase.path * visual.path.length);
+      if (pathShown > 1) {
+        const count = pathShown;
         ctx.fillStyle = `rgb(${amber} / 0.85)`;
         for (let i = 0; i < count; i++) ctx.fillRect(...rect(visual.path[i].x, visual.path[i].y));
         ctx.strokeStyle = `rgb(${amber})`;
@@ -329,7 +357,7 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
 
   const active = stats[algorithm];
   return (
-    <div>
+    <div ref={viewRef}>
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4 hairline">
         <div role="radiogroup" aria-label="Algorithm" className="flex gap-1">
           {(["astar", "hpa"] as const).map((a) => (
@@ -338,7 +366,10 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
               type="button"
               role="radio"
               aria-checked={algorithm === a}
-              onClick={() => setAlgorithm(a)}
+              onClick={() => {
+                animateNext.current = true;
+                setAlgorithm(a);
+              }}
               className={`btn h-8 px-3 text-[0.72rem] ${algorithm === a ? "border-fg bg-fg text-ink" : "text-muted"}`}
             >
               {a === "astar" ? "A*" : "Hierarchical A*"}
@@ -349,7 +380,14 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
           <button type="button" className="btn btn-primary h-8 px-3 text-[0.72rem]" onClick={() => run(true)}>
             ▶ Animate search
           </button>
-          <button type="button" className="btn h-8 px-3 text-[0.72rem]" onClick={() => setSeed((s) => s + 1)}>
+          <button
+            type="button"
+            className="btn h-8 px-3 text-[0.72rem]"
+            onClick={() => {
+              animateNext.current = true;
+              setSeed((s) => s + 1);
+            }}
+          >
             New map
           </button>
           <button type="button" className="btn h-8 px-3 text-[0.72rem]" onClick={clearWalls}>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Media as MediaData } from "@/content/types";
 import { PotionPipelineDiagram } from "./PotionPipelineDiagram";
+import { youtubePoster } from "./thumbnail";
 
 interface MediaProps {
   media: MediaData;
@@ -42,7 +43,7 @@ export function Media({ media, className = "", priority = false, startPlaying = 
     );
   }
 
-  const poster = media.poster ?? `https://i.ytimg.com/vi/${media.src}/hqdefault.jpg`;
+  const poster = media.poster ?? youtubePoster(media.src);
   if (playing) {
     return (
       <div className={frame}>

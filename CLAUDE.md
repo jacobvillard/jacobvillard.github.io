@@ -63,7 +63,7 @@ src/features/potion/      Potion Shop showcase: brew.ts (port of PotionRecipeBoo
 src/hooks/                useReducedMotion, useInView, usePageVisible, useTilt, useDocumentTitle
 e2e/                      Playwright specs
 scripts/                  optimize-images.mjs (PNG/JPG → WebP), capture-versions.mjs (version screenshots),
-                          import-wordpress.mjs, fetch-stats.mjs, extract-potion-recipes.mjs (see "How to…")
+                          import-wordpress.mjs, fetch-stats.mjs, extract-potion-recipes.mjs, fetch-thumbnails.mjs (see "How to…")
 public/siteHist/          Archived sites: oldSite/ (v1), index.html (v2.1), v3/ (v3.0.1, see v3/ARCHIVE.md)
 public/images, public/files, public/resume.pdf
 ```
@@ -106,6 +106,8 @@ Pages are code-split. Deep links work on GitHub Pages because `404.html` is a co
 - **Add an archive project**: add to `archive` in `projects.ts` (unique string `id`; optional `note` route).
 - **Add an interactive showcase to a case study**: build it under `src/features/<name>/` (pure logic in `.ts` with tests), add an id to `ShowcaseId` (types.ts), its entry in `showcases.ts` (link the ORIGINAL source files and list what differs), the lazy import in `showcaseComponents` (pages/CaseStudy.tsx), and `showcase: "<id>"` on the project. It replaces the hero media; the original footage stays behind a button.
 - **Re-import the WordPress posts**: `node --experimental-strip-types --no-warnings scripts/import-wordpress.mjs`, then `npx prettier --write src/content/blog/index.ts`. Which posts are imported is the `IMPORT` map in the script; posts that already exist as longer notes are in `EXISTING_NOTES`. `blog.test.ts` validates every block and that every image exists.
+- **Refresh video thumbnails**: `node scripts/fetch-thumbnails.mjs` saves the best YouTube thumbnail (1280px where available) for every video in `projects.ts` to `public/images/thumbs/` and lists them in `src/content/generated/thumbnails.json`; `youtubePoster()` falls back to YouTube's 480px image for anything missing. Run it after adding a video. Bad default frames are swapped via `FRAME_OVERRIDES`.
+- **Playable demos on the homepage**: a project with `showcase` renders `CardShowcase` (registry.ts, `variant="card"`) in its Work card, with its original footage/diagram beside it. Space is reserved per showcase in `RESERVED`; re-measure if a showcase's height changes.
 - **Refresh the stats snapshot**: `node scripts/fetch-stats.mjs` (public GitHub API + the YouTrack guest API). Only team totals and the owner's own figures are kept; never add teammates' names.
 - **Regenerate potion recipes**: `node scripts/extract-potion-recipes.mjs <path to PotionShop/Assets/Resources/PotionRecipeBook.asset>`.
 - **Link a skill to evidence**: set `evidence` in `skills.ts` to a project slug, a route (`/#role-…`, `/notes/…`), an https URL, or `{ href, label }`; arrays give several links.
@@ -126,7 +128,7 @@ Pages are code-split. Deep links work on GitHub Pages because `404.html` is a co
 - `src/content/projects.ts` → IN4 coursework: the public repo currently has no source files, so the entry makes no specific claims.
 - Gobsmacked's project website (roomone.dpdns.org) was unreachable when checked, so it isn't linked.
 - The Fallen Vestige YouTrack board is publicly readable and is linked. Remove it if that's not intended.
-- `public/resume.pdf` is the previous CV. Replace it when the new one is ready.
+- `public/resume.pdf` is the 2027 CV. The owner chose to publish it as-is, including internal Light & Wonder project names that the site itself never shows.
 - Potion showcase: only Health is brewable, because the other 41 recipes need herbs the game can't produce yet (stated on the page).
 - Inventory showcase uses SVG pictograms: the original item sprites come from licensed Asset Store packs and are not republished.
 - The Fallen Vestige trailer asks YouTube for 1080p (`vq=hd1080`); YouTube treats it as a hint only.

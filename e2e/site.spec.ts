@@ -251,16 +251,6 @@ test.describe("interactive demos", () => {
     await expect(page.locator("[role=group][aria-label^='Inventory grid'] button")).toHaveCount(1);
   });
 
-  test("inventory: right-click uses an item", async ({ page }) => {
-    await page.goto("/work/tetris-inventory");
-    const chest = page.locator("[role=group][aria-label^='Chest grid'] button");
-    await expect(chest.first()).toBeVisible(); // the showcase is lazy: count only once it has rendered
-    const before = await chest.count();
-    await chest.first().click({ button: "right" });
-    await expect(chest).toHaveCount(before - 1);
-    await expect(page.locator("p.sr-only[aria-live]")).toContainText("Used");
-  });
-
   test("potion: brewing Health with the real recipe succeeds", async ({ page }) => {
     await page.goto("/work/potion-shop");
     const b = (name: string) => page.getByRole("button", { name, exact: true });

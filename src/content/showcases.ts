@@ -38,7 +38,7 @@ export const showcases: Record<ShowcaseId, ShowcaseInfo> = {
   inventory: {
     title: "Tetris inventory",
     instructions:
-      "Click an item to pick it up and click again to place it, or drag it. Press R to rotate the held item. Right-click an item to use it: food heals, potions take effect, and eating a weapon hurts, as it does in the original.",
+      "Click an item to pick it up and click again to place it, or drag it between the chest and your inventory. Press R to rotate the held item; a placement that doesn't fit flashes red.",
     sources: [
       { label: "GridInv.cs", href: `${INVENTORY}/GridInv.cs` },
       { label: "InventoryController.cs", href: `${INVENTORY}/InventoryController.cs` },
@@ -46,7 +46,7 @@ export const showcases: Record<ShowcaseId, ShowcaseInfo> = {
       { label: "ItemData.cs", href: `${INVENTORY}/ItemData.cs` },
     ],
     simplified: [
-      "Uses the original's 19 items with their real sizes, and its 10 × 8 inventory and 10 × 5 chest; the hotbar and the player are left out.",
+      "Uses the original's 19 items with their real sizes, and its 10 × 8 inventory and 10 × 5 chest; the hotbar, the player and using items (health and potion effects) are left out.",
       "Item art comes from licensed asset packs, so it's replaced by simple icons.",
       "Keyboard controls and a grid-data view are additions for this site.",
     ],

@@ -6,9 +6,9 @@ export interface StatTile {
 }
 
 /** A row of headline numbers. Values use the text ink; the hairline grid carries the structure. */
-export function StatTiles({ tiles, caption }: { tiles: StatTile[]; caption: string }) {
+export function StatTiles({ tiles, caption, className = "my-10" }: { tiles: StatTile[]; caption: string; className?: string }) {
   return (
-    <figure className="not-prose my-10">
+    <figure className={`not-prose ${className}`}>
       <dl className="grid grid-cols-2 gap-px border bg-line/10 hairline md:grid-cols-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="bg-ink p-5">

@@ -4,15 +4,13 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { CHEST_GRID, PLAYER_GRID, fillChest } from "./chest";
 import { itemIcons } from "./ItemIcon";
 import { InventoryGrid, footprint, type PlacedItem } from "./inventoryGrid";
-import { getInventoryItem, healthChange, type InventoryItem } from "./items";
+import { getInventoryItem, type InventoryItem } from "./items";
 
 type GridKey = "player" | "chest";
 type Grids = Record<GridKey, InventoryGrid>;
 
 const SIZES: Record<GridKey, { columns: number; rows: number }> = { player: PLAYER_GRID, chest: CHEST_GRID };
 const LABELS: Record<GridKey, string> = { player: "Inventory", chest: "Chest" };
-const MAX_HEALTH = 100;
-const EFFECT_MS = 10_000; // every potion effect in Controller.cs lasts 10 seconds
 const DRAG_THRESHOLD_PX = 4;
 const FLASH_MS = 220;
 
@@ -32,11 +30,6 @@ interface Gesture {
   startX: number;
   startY: number;
   moved: boolean;
-}
-
-interface Effect {
-  name: string;
-  until: number;
 }
 
 function cloneGrid(grid: InventoryGrid): InventoryGrid {
@@ -64,9 +57,6 @@ export default function InventoryDemo(): ReactElement {
   }));
   const [held, setHeld] = useState<Held | null>(null);
   const [flash, setFlash] = useState(false);
-  const [health, setHealth] = useState(MAX_HEALTH);
-  const [effects, setEffects] = useState<Effect[]>([]);
-  const [now, setNow] = useState(() => Date.now());
   const [showData, setShowData] = useState(false);
   const [announcement, setAnnouncement] = useState("Chest opened. Move items into your inventory.");
   const [focusUid, setFocusUid] = useState<string | null>(null);
@@ -93,17 +83,6 @@ export default function InventoryDemo(): ReactElement {
   }, [focusUid]);
 
   useEffect(() => () => window.clearTimeout(flashTimer.current), []);
-
-  // Tick potion timers only while an effect is running.
-  useEffect(() => {
-    if (effects.length === 0) return;
-    const timer = window.setInterval(() => {
-      const time = Date.now();
-      setNow(time);
-      setEffects((list) => list.filter((effect) => effect.until > time));
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [effects.length]);
 
   const showInvalid = useCallback((message: string) => {
     // GridInv.OutputInvalidPlacement tints the item red for a moment.
@@ -186,30 +165,6 @@ export default function InventoryDemo(): ReactElement {
       at: { ...current.at, x: Math.min(current.at.x, bounds.columns - size.w), y: Math.min(current.at.y, bounds.rows - size.h) },
     });
     setAnnouncement(`${current.item.def.name} rotated.`);
-  }, []);
-
-  /** Right-click: InventoryController.RightClickItem → Controller.Interaction. */
-  const consumeItem = useCallback((item: PlacedItem, from: GridKey) => {
-    const data = itemData(item);
-    setGrids((grids) => {
-      const next = { ...grids, [from]: cloneGrid(grids[from]) };
-      next[from].remove(item.uid);
-      return next;
-    });
-    const change = healthChange(data);
-    setHealth((value) => Math.max(0, Math.min(MAX_HEALTH, value + change)));
-    if (data.kind === "potion" && data.id !== "heal") {
-      const time = Date.now();
-      setNow(time);
-      setEffects((list) => [...list.filter((effect) => effect.name !== data.id), { name: data.id, until: time + EFFECT_MS }]);
-    }
-    const outcome =
-      change > 0
-        ? `healed ${change}`
-        : change < 0
-          ? `took ${-change} damage (weapons hurt when eaten)`
-          : `${data.id} effect for 10 seconds`;
-    setAnnouncement(`Used ${data.name}: ${outcome}.`);
   }, []);
 
   /** Maps a pointer position to a grid cell for the held item, keeping the grabbed cell under the cursor. */
@@ -339,9 +294,6 @@ export default function InventoryDemo(): ReactElement {
       event.preventDefault();
       pickUp(item, from);
       appRef.current?.focus();
-    } else if (event.key.toLowerCase() === "u" || event.key === "ContextMenu") {
-      event.preventDefault();
-      consumeItem(item, from);
     }
   };
 
@@ -419,10 +371,6 @@ export default function InventoryDemo(): ReactElement {
                 onPointerLeave={() => setHovered(null)}
                 onFocus={() => setHovered(`${data.name} · ${data.desc} · ${size.w}×${size.h}`)}
                 onBlur={() => setHovered(null)}
-                onContextMenu={(event) => {
-                  event.preventDefault();
-                  if (held === null) consumeItem(item, key);
-                }}
                 onKeyDown={(event) => onItemKeyDown(event, item, key)}
               >
                 <Icon className="h-[55%] max-h-6 w-[55%] max-w-6 shrink-0" />
@@ -451,8 +399,6 @@ export default function InventoryDemo(): ReactElement {
     );
   };
 
-  const activeEffects = effects.filter((effect) => effect.until > now);
-
   return (
     <div
       ref={appRef}
@@ -462,30 +408,6 @@ export default function InventoryDemo(): ReactElement {
       aria-label="Tetris inventory showcase"
       role="group"
     >
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex min-w-[12rem] flex-1 items-center gap-3" aria-label={`Health ${health} of ${MAX_HEALTH}`} role="group">
-          <span className="label">Health</span>
-          <span className="relative h-1.5 flex-1 bg-line/10" aria-hidden>
-            <span
-              className={`absolute inset-y-0 left-0 ${health > 30 ? "bg-signal" : "bg-danger"}`}
-              style={{ width: `${health}%`, transition: reducedMotion ? "none" : "width 300ms cubic-bezier(.16,1,.3,1)" }}
-            />
-          </span>
-          <span className="w-8 text-right text-sm text-fg">{health}</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5" aria-label="Active potion effects" role="group">
-          {activeEffects.length === 0 ? (
-            <span className="text-xs text-faint">no active effects</span>
-          ) : (
-            activeEffects.map((effect) => (
-              <span key={effect.name} className="chip text-signal">
-                {effect.name} {Math.ceil((effect.until - now) / 1000)}s
-              </span>
-            ))
-          )}
-        </div>
-      </div>
-
       <div className="grid grid-cols-[8fr_5fr] gap-3 md:gap-6">
         {renderGrid("player")}
         {renderGrid("chest")}
@@ -513,8 +435,6 @@ export default function InventoryDemo(): ReactElement {
           className="btn"
           onClick={() => {
             setHeld(null);
-            setHealth(MAX_HEALTH);
-            setEffects([]);
             setGrids({ player: new InventoryGrid(PLAYER_GRID.columns, PLAYER_GRID.rows), chest: fillChest(chestSeed) });
             setAnnouncement("Reset.");
           }}
@@ -547,9 +467,6 @@ export default function InventoryDemo(): ReactElement {
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      {health === 0 && (
-        <p className="mt-3 text-sm text-danger">Health reached zero. Probably shouldn't have eaten that sword. Reset to try again.</p>
-      )}
     </div>
   );
 }

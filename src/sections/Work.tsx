@@ -7,6 +7,7 @@ import { Media } from "@/components/media/Media";
 import { mediaThumbnail } from "@/components/media/thumbnail";
 import { useTilt } from "@/hooks/useTilt";
 import { CardShowcase } from "@/components/showcase/CardShowcase";
+import { YouTrackStats } from "@/components/stats/YouTrackStats";
 
 const statusLabel: Record<NonNullable<Project["status"]>, string> = {
   released: "Released",
@@ -31,6 +32,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             <Media media={project.media} className="border hairline" priority={index === 0} />
           </div>
         )}
+        {project.slug === "fallen-vestige" && <YouTrackStats className="mt-6" />}
       </Reveal>
 
       <div className={`md:col-span-5 ${flip ? "md:order-1" : ""}`}>
@@ -92,13 +94,23 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             ),
           )}
         </Reveal>
+        {project.showcase && (
+          // The card holds the playable demo, so the original footage (or diagram) sits here, beside it.
+          <Reveal index={7} variant="fade" className="mt-10">
+            <p className="label mb-3">
+              {project.media.type === "youtube" ? "Original Unity footage" : "How the game's pipeline fits together"}
+            </p>
+            <Media media={project.media} className="border hairline" />
+          </Reveal>
+        )}
       </div>
     </article>
   );
 }
 
 /** Archive entries previewed on the homepage, chosen for range: networking, gameplay, tools and design. */
-const PREVIEW_IDS = ["in4-coursework", "fps-demo", "editor-utils", "rts", "poly-racer", "accessibility-dissertation"];
+// Picked for variety and because each has an HD (1280px) thumbnail.
+const PREVIEW_IDS = ["in4-coursework", "fps-demo", "editor-utils", "eos-networking", "poly-racer", "accessibility-dissertation"];
 
 function MoreWork() {
   const preview = PREVIEW_IDS.map((id) => archive.find((item) => item.id === id)).filter((item) => item !== undefined);
@@ -152,7 +164,7 @@ function MoreWork() {
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="container py-24 md:py-32">
+    <section id="work" aria-labelledby="work-title" className="container pb-0 pt-24 md:pt-32">
       <SectionHeader
         index="01"
         label="Selected work"

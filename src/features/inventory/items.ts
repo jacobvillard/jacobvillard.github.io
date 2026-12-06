@@ -50,13 +50,3 @@ export function getInventoryItem(id: string): InventoryItem {
   }
   return item;
 }
-
-/** Health change when an item is used: Controller.Interaction in the original. */
-export function healthChange(item: InventoryItem): number {
-  if (item.kind === "weapon") {
-    // "Eating" a weapon hurts: the damage is parsed from the description, as in the original.
-    return -Number.parseInt(item.desc, 10);
-  }
-  if (item.kind === "food") return 1;
-  return item.id === "heal" ? 10 : 0;
-}
