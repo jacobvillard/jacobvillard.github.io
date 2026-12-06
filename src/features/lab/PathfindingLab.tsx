@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { buildHierarchy, findGridPath, findHierarchicalPath, Grid, type HierarchicalGraph, type Point } from "@/lib/pathfinding";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { formatMs, medianTime } from "./measure";
+import { formatMs, medianTimeSteps } from "./measure";
 import { pickMap } from "./mapPicker";
 import { buildDurations, phaseProgress, totalDuration, type PhaseDurations } from "./timeline";
 import { useInView } from "@/hooks/useInView";
@@ -76,6 +84,10 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
   const [progress, setProgress] = useState(1); // 0..1 of the whole animation timeline
   const [stats, setStats] = useState<Record<Algorithm, RunStats | null>>({ astar: null, hpa: null });
   const [announcement, setAnnouncement] = useState("");
+  // Keyboard editing: a cell cursor, shown while the grid has focus.
+  const [cursor, setCursor] = useState<Point | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [cursorNote, setCursorNote] = useState("");
   const drag = useRef<DragMode>(null);
   const animation = useRef(0);
   const drawRef = useRef<() => void>(() => {});
@@ -83,35 +95,47 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
 
   // Reset the editable map whenever a new seed is generated.
   useEffect(() => {
-    setGrid(initial.grid.clone());
+    // Edits always replace the grid with a copy, so the picked map can be used as-is.
+    setGrid(initial.grid);
+    setHierarchy(initial.hierarchy);
     setStart(initial.start);
     setGoal(initial.goal);
     setEdited(false);
   }, [initial]);
 
-  const hierarchy: HierarchicalGraph = useMemo(() => buildHierarchy(grid, CLUSTER), [grid, CLUSTER]);
+  // Building the cluster graph costs a few milliseconds, so during a wall drag it is rebuilt once,
+  // when the pointer is released, not for every cell painted. Until then only flat A* updates.
+  const [hierarchy, setHierarchy] = useState<HierarchicalGraph>(initial.hierarchy);
+  const hierarchyFresh = hierarchy.grid === grid && hierarchy.clusterSize === CLUSTER;
+  useEffect(() => {
+    if (drag.current === null && !hierarchyFresh) setHierarchy(buildHierarchy(grid, CLUSTER));
+  }, [grid, CLUSTER, hierarchyFresh]);
 
   /** Solves with both algorithms (for the comparison table) and animates the selected one. Timing is measured separately. */
   const run = useCallback(
     (animate: boolean) => {
       cancelAnimationFrame(animation.current);
       const flat = findGridPath(grid, start, goal);
-      const hpa = findHierarchicalPath(hierarchy, start, goal);
+      // Mid-drag the cluster graph still describes the old walls: keep the last hierarchical result.
+      const hpa = hierarchyFresh ? findHierarchicalPath(hierarchy, start, goal) : null;
 
       setStats((previous) => ({
         astar: { expanded: flat.expanded, cost: flat.path ? flat.cost : null, ms: previous.astar?.ms ?? null },
-        hpa: {
-          expanded: hpa.totalExpanded,
-          cost: hpa.path ? hpa.cost : null,
-          ms: previous.hpa?.ms ?? null,
-          clusterPathLength: hpa.clusterPath.length,
-        },
+        hpa: hpa
+          ? {
+              expanded: hpa.totalExpanded,
+              cost: hpa.path ? hpa.cost : null,
+              ms: previous.hpa?.ms ?? null,
+              clusterPathLength: hpa.clusterPath.length,
+            }
+          : previous.hpa,
       }));
+      if (algorithm === "hpa" && !hpa) return;
 
       // HPA* exposes counts but not a per-node order, so for it we animate the path only.
       const explored = algorithm === "astar" ? flat.explored : [];
-      const path = (algorithm === "astar" ? flat.path : hpa.path) ?? [];
-      const clusterPath = algorithm === "hpa" ? hpa.clusterPath : [];
+      const path = (algorithm === "astar" ? flat.path : hpa?.path) ?? [];
+      const clusterPath = algorithm === "hpa" && hpa ? hpa.clusterPath : [];
       const durations = buildDurations({
         algorithm,
         showClusters,
@@ -124,7 +148,7 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       setVisual({ explored, path, clusterPath, durations });
       setAnnouncement(
         path.length
-          ? `${algorithm === "astar" ? "A*" : "Hierarchical A*"} found a path of ${path.length - 1} steps, expanding ${algorithm === "astar" ? flat.expanded : hpa.totalExpanded} nodes.`
+          ? `${algorithm === "astar" ? "A*" : "Hierarchical A*"} found a path of ${path.length - 1} steps, expanding ${algorithm === "astar" || !hpa ? flat.expanded : hpa.totalExpanded} nodes.`
           : "No path: the goal is unreachable.",
       );
 
@@ -142,7 +166,7 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       };
       animation.current = requestAnimationFrame(step);
     },
-    [algorithm, goal, grid, hierarchy, reduced, showClusters, speed, start],
+    [algorithm, goal, grid, hierarchy, hierarchyFresh, reduced, showClusters, speed, start],
   );
 
   // A new map or a different algorithm plays the whole animation (clusters are built first for
@@ -156,21 +180,36 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
     }
     run(animateNext.current);
     animateNext.current = false;
-  }, [grid, start, goal, algorithm, inView]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [grid, start, goal, algorithm, inView, hierarchy]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Timing runs each search 25 times, so measure only once the map has stopped changing
-  // (not on every wall cell painted during a drag).
+  // Timing repeats each search many times, so it starts once the map has stopped changing, and
+  // runs one ~3 ms batch per task so the page stays responsive while it measures.
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const flatMs = medianTime(() => findGridPath(grid, start, goal));
-      const hpaMs = medianTime(() => findHierarchicalPath(hierarchy, start, goal));
-      setStats((previous) => ({
-        astar: previous.astar && { ...previous.astar, ms: flatMs },
-        hpa: previous.hpa && { ...previous.hpa, ms: hpaMs },
-      }));
-    }, MEASURE_DEBOUNCE_MS);
+    if (!hierarchyFresh) return;
+    let timer = 0;
+    const flatSteps = medianTimeSteps(() => findGridPath(grid, start, goal));
+    const hpaSteps = medianTimeSteps(() => findHierarchicalPath(hierarchy, start, goal));
+    let flatMs: number | null = null;
+    const step = () => {
+      if (flatMs === null) {
+        const next = flatSteps.next();
+        if (next.done) flatMs = next.value;
+      } else {
+        const next = hpaSteps.next();
+        if (next.done) {
+          const measuredFlat = flatMs;
+          setStats((previous) => ({
+            astar: previous.astar && { ...previous.astar, ms: measuredFlat },
+            hpa: previous.hpa && { ...previous.hpa, ms: next.value },
+          }));
+          return;
+        }
+      }
+      timer = window.setTimeout(step, 0);
+    };
+    timer = window.setTimeout(step, MEASURE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [grid, start, goal, hierarchy]);
+  }, [grid, start, goal, hierarchy, hierarchyFresh]);
 
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
 
@@ -298,10 +337,17 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       };
       marker(start, `rgb(${fg})`);
       marker(goal, `rgb(${amber})`);
+
+      // Keyboard cursor.
+      if (focused && cursor) {
+        ctx.strokeStyle = `rgb(${signal})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cursor.x * cell + 1, cursor.y * cell + 1, cell - 2, cell - 2);
+      }
     };
     drawRef.current = draw;
     draw();
-  }, [CLUSTER, algorithm, goal, grid, hierarchy, progress, showClusters, start, visual]);
+  }, [CLUSTER, algorithm, cursor, focused, goal, grid, hierarchy, progress, showClusters, start, visual]);
 
   // One ResizeObserver for the component's lifetime; it redraws with the latest state.
   useEffect(() => {
@@ -351,6 +397,58 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
   };
   const onPointerUp = () => {
     drag.current = null;
+    if (!hierarchyFresh) setHierarchy(buildHierarchy(grid, CLUSTER));
+  };
+
+  // ---- keyboard editing: a cell cursor, shown while the grid has focus -----------------------
+  const describeCell = (p: Point) => {
+    const what = same(p, start) ? "start" : same(p, goal) ? "goal" : grid.isWalkable(p.x, p.y) ? "open" : "wall";
+    return `Column ${p.x + 1}, row ${p.y + 1}: ${what}.`;
+  };
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLCanvasElement>) => {
+    const at = cursor ?? start;
+    const stepSize = event.shiftKey ? 5 : 1;
+    const moves: Record<string, Point> = {
+      ArrowUp: { x: at.x, y: at.y - stepSize },
+      ArrowDown: { x: at.x, y: at.y + stepSize },
+      ArrowLeft: { x: at.x - stepSize, y: at.y },
+      ArrowRight: { x: at.x + stepSize, y: at.y },
+    };
+    const move = moves[event.key];
+    if (move) {
+      event.preventDefault();
+      const next = { x: Math.min(grid.width - 1, Math.max(0, move.x)), y: Math.min(grid.height - 1, Math.max(0, move.y)) };
+      setCursor(next);
+      setCursorNote(describeCell(next));
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (key === " " || key === "enter") {
+      event.preventDefault();
+      if (same(at, start) || same(at, goal)) {
+        setCursorNote("The start and goal can't be walls. Press S or G elsewhere to move them.");
+        return;
+      }
+      const wall = grid.isWalkable(at.x, at.y);
+      setEdited(true);
+      setGrid((g) => {
+        const next = g.clone();
+        next.setWall(at.x, at.y, wall);
+        return next;
+      });
+      setCursorNote(`${wall ? "Wall placed" : "Wall removed"} at column ${at.x + 1}, row ${at.y + 1}.`);
+    } else if ((key === "s" || key === "g") && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      const other = key === "s" ? goal : start;
+      if (!grid.isWalkable(at.x, at.y) || same(at, other)) {
+        setCursorNote(`Can't put the ${key === "s" ? "start" : "goal"} on a ${same(at, other) ? "the other marker" : "wall"}.`);
+        return;
+      }
+      setEdited(true);
+      if (key === "s") setStart(at);
+      else setGoal(at);
+      setCursorNote(`${key === "s" ? "Start" : "Goal"} moved to column ${at.x + 1}, row ${at.y + 1}.`);
+    }
   };
 
   const clearWalls = () => {
@@ -431,7 +529,12 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
             Show clusters ({CLUSTER}×{CLUSTER}) & entrances
           </label>
         )}
-        {!compact && <span className="text-faint">Drag on the grid to draw or erase walls · drag the start or goal to move them</span>}
+        {!compact && (
+          <span className="text-faint">
+            Drag on the grid to draw or erase walls · drag the start or goal to move them · or focus the grid and use the arrow keys, Space,
+            S and G
+          </span>
+        )}
       </div>
 
       <ul aria-label="Legend" className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[0.7rem] text-muted">
@@ -470,9 +573,19 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       <div ref={wrapRef} className="mt-3 w-full touch-none select-none">
         <canvas
           ref={canvasRef}
-          className="block w-full cursor-crosshair"
-          role="img"
-          aria-label={`Pathfinding grid, ${grid.width} by ${grid.height} cells. ${announcement}`}
+          className="block w-full cursor-crosshair focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
+          tabIndex={0}
+          role="application"
+          aria-roledescription="grid editor"
+          aria-label={`Pathfinding grid, ${grid.width} by ${grid.height} cells. Arrow keys move the cursor (Shift for 5 cells), Space toggles a wall, S places the start, G places the goal.`}
+          onFocus={() => {
+            setFocused(true);
+            const at = cursor ?? start;
+            setCursor(at);
+            setCursorNote(describeCell(at));
+          }}
+          onBlur={() => setFocused(false)}
+          onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -481,6 +594,9 @@ export function PathfindingLab({ clusterSize: CLUSTER = 8, size: sizes = DEFAULT
       </div>
       <p className="sr-only" aria-live="polite">
         {announcement}
+      </p>
+      <p className="sr-only" aria-live="assertive" data-testid="grid-cursor">
+        {cursorNote}
       </p>
 
       <div className="mt-6 grid gap-px border hairline bg-line/10 sm:grid-cols-2">

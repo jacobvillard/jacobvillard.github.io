@@ -6,6 +6,7 @@ import {
   generateScenario,
   mulberry32,
   randomInt,
+  type HierarchicalGraph,
   type Point,
 } from "@/lib/pathfinding";
 
@@ -15,6 +16,8 @@ export interface PickedMap {
   grid: Grid;
   start: Point;
   goal: Point;
+  /** The map's cluster graph, already built while picking, so the lab can reuse it. */
+  hierarchy: HierarchicalGraph;
   /** Which algorithm the layout was generated to favour. */
   favour: Favour;
   /** Whether the node-expansion counts actually came out in that algorithm's favour. */
@@ -92,13 +95,15 @@ export function pickMap(opts: {
     const layout = opts.favour === "astar" ? openField(opts.width, opts.height, seed) : barriers(opts.width, opts.height, seed);
     const flat = findGridPath(layout.grid, layout.start, layout.goal);
     if (flat.path === null) continue;
-    const hpa = findHierarchicalPath(buildHierarchy(layout.grid, opts.clusterSize), layout.start, layout.goal);
+    const hierarchy = buildHierarchy(layout.grid, opts.clusterSize);
+    const hpa = findHierarchicalPath(hierarchy, layout.start, layout.goal);
     if (hpa.path === null) continue;
     // Positive margin = the favoured side expands fewer nodes, as a fraction of the other side.
     const [mine, theirs] = opts.favour === "astar" ? [flat.expanded, hpa.totalExpanded] : [hpa.totalExpanded, flat.expanded];
     const margin = (theirs - mine) / Math.max(1, theirs);
     const candidate: PickedMap = {
       ...layout,
+      hierarchy,
       favour: opts.favour,
       favoured: margin > 0,
       flatExpanded: flat.expanded,
@@ -113,5 +118,14 @@ export function pickMap(opts: {
   if (best) return best;
   // Nothing solvable (practically unreachable): fall back to the plain generator.
   const s = generateScenario({ width: opts.width, height: opts.height, seed: opts.seed });
-  return { grid: s.grid, start: s.start, goal: s.goal, favour: opts.favour, favoured: false, flatExpanded: 0, hpaExpanded: 0 };
+  return {
+    grid: s.grid,
+    start: s.start,
+    goal: s.goal,
+    hierarchy: buildHierarchy(s.grid, opts.clusterSize),
+    favour: opts.favour,
+    favoured: false,
+    flatExpanded: 0,
+    hpaExpanded: 0,
+  };
 }

@@ -18,7 +18,11 @@ export interface TimingOptions {
   now?: () => number;
 }
 
-export function medianTime(run: () => void, options: TimingOptions = {}): number {
+/**
+ * The same measurement as a generator that yields after every timed batch, so a caller can spread
+ * it over several tasks and keep the page responsive. Each batch lasts roughly `minBatchMs`.
+ */
+export function* medianTimeSteps(run: () => void, options: TimingOptions = {}): Generator<void, number, void> {
   const { samples = 7, minBatchMs = 3, maxRunsPerBatch = 4096, now = () => performance.now() } = options;
   const timeBatch = (runs: number) => {
     const start = now();
@@ -28,16 +32,30 @@ export function medianTime(run: () => void, options: TimingOptions = {}): number
 
   // Calibrate: double the batch size until one batch outlasts the timer resolution comfortably.
   let runs = 1;
-  while (runs < maxRunsPerBatch && timeBatch(runs) < minBatchMs) runs *= 2;
+  while (runs < maxRunsPerBatch && timeBatch(runs) < minBatchMs) {
+    runs *= 2;
+    yield;
+  }
 
   const perRun: number[] = [];
-  for (let i = 0; i < samples; i++) perRun.push(timeBatch(runs) / runs);
+  for (let i = 0; i < samples; i++) {
+    perRun.push(timeBatch(runs) / runs);
+    yield;
+  }
   perRun.sort((a, b) => a - b);
   const mid = Math.floor(perRun.length / 2);
   return perRun.length % 2 ? perRun[mid] : (perRun[mid - 1] + perRun[mid]) / 2;
 }
 
-/** Formats milliseconds with sensible precision (µs for tiny values). */
+/** Runs the whole measurement synchronously. */
+export function medianTime(run: () => void, options: TimingOptions = {}): number {
+  const steps = medianTimeSteps(run, options);
+  for (;;) {
+    const next = steps.next();
+    if (next.done) return next.value;
+  }
+}
+
 /** Always in milliseconds, with enough decimals that sub-millisecond searches stay distinguishable. */
 export function formatMs(ms: number): string {
   if (ms < 0.001) return "< 0.001 ms";
